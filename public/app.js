@@ -107,7 +107,7 @@
     if (!map || !X.length || map.getSource('xp')) return;
     map.addSource('xp', { type: 'geojson', data: { type: 'FeatureCollection', features: X.map((d) => ({ type: 'Feature', properties: { id: d.id, cat: d.cat }, geometry: { type: 'Point', coordinates: [d.lng, d.lat] } })) } });
     const col = ['match', ['get', 'cat'], ...Object.entries(CATS).flatMap(([k, v]) => [k, v.color]), '#E7C468'];
-    map.addLayer({ id: 'xdots', type: 'circle', source: 'xp', minzoom: 13, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 1.4, 15, 2.8, 17, 6], 'circle-color': col, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.35, 15.5, 0.9], 'circle-stroke-color': '#070d09', 'circle-stroke-width': 1 } });
+    map.addLayer({ id: 'xdots', type: 'circle', source: 'xp', minzoom: 13, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 1.4, 15, 2.8, 17, 6], 'circle-color': col, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.35, 15.5, 0.9], 'circle-stroke-color': '#F4F0E7', 'circle-stroke-width': 1 } });
     map.on('click', 'xdots', (e) => { const f = e.features[0]; if (!f) return; const d = X.find((x) => x.id === f.properties.id); if (d) { byId[d.id] = { id: d.id, name: d.name, cat: d.cat, lat: d.lat, lng: d.lng, tag: d.kind, price: 'Ask for price', ok: 1, extra: d, blurb: 'Listed on OpenStreetMap. Check hours and prices with the place before you go.' }; openSheet(d.id, true); } });
     map.on('mouseenter', 'xdots', () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'xdots', () => { map.getCanvas().style.cursor = ''; });
@@ -170,24 +170,24 @@
       glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
       sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' } },
       layers: [
-        { id: 'bg', type: 'background', paint: { 'background-color': '#12110e' } },
-        L('wood', 'fill', 'osm', 'landcover', { 'fill-color': '#161812', 'fill-opacity': 0.9 }, { filter: ['in', 'class', 'wood', 'forest'] }),
-        L('grass', 'fill', 'osm', 'landcover', { 'fill-color': '#14130f' }, { filter: ['in', 'class', 'grass', 'farmland'] }),
-        L('landuse', 'fill', 'osm', 'landuse', { 'fill-color': '#17150f' }, { filter: ['in', 'class', 'residential', 'suburb', 'neighbourhood', 'commercial', 'retail'] }),
-        L('park', 'fill', 'osm', 'park', { 'fill-color': '#1b2017', 'fill-opacity': 0.85 }),
-        L('water', 'fill', 'osm', 'water', { 'fill-color': '#172a2c' }),
-        L('waterway', 'line', 'osm', 'waterway', { 'line-color': '#1d3538', 'line-width': 1.2 }),
-        L('road-minor', 'line', 'osm', 'transportation', { 'line-color': '#26221b', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.3, 17, 3] }, { filter: ['in', 'class', 'minor', 'service', 'track', 'path'] }),
-        L('road-main', 'line', 'osm', 'transportation', { 'line-color': '#6e5d3b', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 17, 5] }, { filter: ['in', 'class', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway'] }),
+        { id: 'bg', type: 'background', paint: { 'background-color': '#EDE8DC' } },
+        L('wood', 'fill', 'osm', 'landcover', { 'fill-color': '#E3E5D3', 'fill-opacity': 0.9 }, { filter: ['in', 'class', 'wood', 'forest'] }),
+        L('grass', 'fill', 'osm', 'landcover', { 'fill-color': '#EAE5D8' }, { filter: ['in', 'class', 'grass', 'farmland'] }),
+        L('landuse', 'fill', 'osm', 'landuse', { 'fill-color': '#E6E0D2' }, { filter: ['in', 'class', 'residential', 'suburb', 'neighbourhood', 'commercial', 'retail'] }),
+        L('park', 'fill', 'osm', 'park', { 'fill-color': '#D9E0C6', 'fill-opacity': 0.85 }),
+        L('water', 'fill', 'osm', 'water', { 'fill-color': '#B9CFCB' }),
+        L('waterway', 'line', 'osm', 'waterway', { 'line-color': '#A9C3BF', 'line-width': 1.2 }),
+        L('road-minor', 'line', 'osm', 'transportation', { 'line-color': '#D7CFBD', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.3, 17, 3] }, { filter: ['in', 'class', 'minor', 'service', 'track', 'path'] }),
+        L('road-main', 'line', 'osm', 'transportation', { 'line-color': '#B49A5A', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 17, 5] }, { filter: ['in', 'class', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway'] }),
         L('bldg', 'fill-extrusion', 'osm', 'building', {
-          'fill-extrusion-color': ['interpolate', ['linear'], ['get', 'render_height'], 0, '#221f19', 30, '#322d24', 80, '#4b4435'],
+          'fill-extrusion-color': ['interpolate', ['linear'], ['get', 'render_height'], 0, '#DDD4C1', 30, '#CFC4AB', 80, '#BBAE90'],
           'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
           'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
           'fill-extrusion-opacity': 0.92
         }, { minzoom: 13.2 }),
-        L('water-name', 'symbol', 'osm', 'water_name', { 'text-color': '#86a6a6', 'text-halo-color': '#0d1516', 'text-halo-width': 1.2 }, { layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': 13, 'text-letter-spacing': 0.2 } }),
-        L('road-name', 'symbol', 'osm', 'transportation_name', { 'text-color': '#a99a78', 'text-halo-color': '#12110e', 'text-halo-width': 1.3 }, { minzoom: 14.5, layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': 11 } }),
-        L('place', 'symbol', 'osm', 'place', { 'text-color': '#e2d6b8', 'text-halo-color': '#12110e', 'text-halo-width': 1.6 }, { filter: ['in', 'class', 'city', 'town', 'suburb', 'village', 'neighbourhood', 'quarter'], layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11, 16, 15], 'text-transform': 'uppercase', 'text-letter-spacing': 0.14, 'text-max-width': 8 } })
+        L('water-name', 'symbol', 'osm', 'water_name', { 'text-color': '#4F7473', 'text-halo-color': '#EDE8DC', 'text-halo-width': 1.2 }, { layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': 13, 'text-letter-spacing': 0.2 } }),
+        L('road-name', 'symbol', 'osm', 'transportation_name', { 'text-color': '#6C5F43', 'text-halo-color': '#EDE8DC', 'text-halo-width': 1.3 }, { minzoom: 14.5, layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': 11 } }),
+        L('place', 'symbol', 'osm', 'place', { 'text-color': '#3B3324', 'text-halo-color': '#EDE8DC', 'text-halo-width': 1.6 }, { filter: ['in', 'class', 'city', 'town', 'suburb', 'village', 'neighbourhood', 'quarter'], layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11, 16, 15], 'text-transform': 'uppercase', 'text-letter-spacing': 0.14, 'text-max-width': 8 } })
       ]
     };
   }
