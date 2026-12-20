@@ -238,3 +238,267 @@ nav.bar .surprise span{position:absolute;width:1px;height:1px;overflow:hidden;cl
   *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}
   .rays{animation:none}
 }
+
+
+/* ── Dwaar visual refresh · December 2026
+   Visual-only refinement: preserve all existing markup, data, controls and behaviour. */
+:root{
+  --ink0:#111713;
+  --ink1:#19221c;
+  --ink2:#202b23;
+  --ink3:#2b382e;
+  --line:rgba(231,218,185,.10);
+  --line2:rgba(231,218,185,.18);
+  --goldline:rgba(201,170,103,.42);
+  --ivory:#f1ecdf;
+  --sand:#c0b59c;
+  --mute:#958e7d;
+  --gold:#c4a66a;
+  --gold-hi:#dfc58d;
+  --mewar:#6b3034;
+  --mewar2:#351b20;
+  --marble:#eee8d9;
+  --leaf:linear-gradient(125deg,#a78345 0%,#dfc58d 48%,#a9874d 100%);
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -15%,rgba(107,125,91,.18),transparent 48%),
+    linear-gradient(180deg,#151d18 0%,#101612 58%,#141a15 100%);
+  color:var(--ivory);
+}
+body::before{opacity:.11;mix-blend-mode:screen}
+body::after{
+  background:
+    radial-gradient(65% 28% at 50% 0%,rgba(212,184,122,.09),transparent 100%),
+    radial-gradient(55% 35% at 100% 70%,rgba(74,101,76,.10),transparent 100%);
+}
+.ambient{opacity:.32}
+.ambient svg{stroke:#b99b60}
+.ambient .a1{opacity:.18}
+.ambient .a2{opacity:.12}
+
+/* More deliberate masthead: brand lockup, generous separation from filters. */
+header.top{
+  gap:14px;
+  padding:calc(22px + var(--safe-t)) 22px 12px;
+}
+header.top .logo svg{height:42px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.25))}
+header.top h1{font-size:34px;letter-spacing:-.025em;gap:10px}
+header.top h1 .deva{font-size:15px;color:#c9ad72}
+header.top p{font-size:11px;letter-spacing:.055em;color:#a79e8b;margin-top:7px}
+.when{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#9b9788}
+.when b{font-size:16px;color:#eee7d8}
+.when i{color:#d7b875}
+
+/* Filters become calm tactile pills, not a row of competing colour signals. */
+.chips{
+  gap:7px;
+  padding:10px 20px 18px;
+  scroll-padding-left:20px;
+}
+.chip{
+  min-height:36px;
+  padding:0 14px;
+  border:1px solid rgba(224,210,177,.13);
+  border-radius:999px;
+  background:rgba(240,232,211,.035);
+  color:#a9a18f;
+  font-size:12px;
+  letter-spacing:.015em;
+}
+.chip i{width:5px;height:5px;background:#bda36c!important;opacity:.8}
+.chip::after{display:none}
+.chip[aria-pressed=true]{
+  color:#f4eddd;
+  border-color:rgba(207,177,111,.62);
+  background:linear-gradient(135deg,rgba(190,157,91,.19),rgba(190,157,91,.07));
+  box-shadow:inset 0 0 0 1px rgba(207,177,111,.08),0 5px 16px rgba(0,0,0,.12);
+}
+
+/* The map is the hero: remove the heavy frame and give it a fine architectural edge. */
+.mapframe{margin:0 16px}
+.mapwin{
+  height:min(62vh,560px);
+  min-height:390px;
+  border-radius:24px;
+  border:1px solid rgba(211,190,145,.42);
+  box-shadow:0 26px 60px -34px rgba(0,0,0,.78),0 0 0 5px rgba(214,191,143,.035);
+  background:#e8e1d2;
+}
+.mapwin::after{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -35px 65px -55px rgba(30,35,27,.35);
+}
+.compass{
+  right:14px;top:14px;width:40px;height:40px;
+  background:rgba(25,32,26,.91);
+  border-color:rgba(226,205,159,.3);
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+}
+.compass svg{filter:brightness(1.18)}
+.maphint{color:#a49c89;font-size:11px;letter-spacing:.035em;margin-top:13px}
+.mapnote{
+  background:rgba(24,31,25,.96);
+  color:#f0e8d7;
+  border-color:rgba(207,177,111,.48);
+  box-shadow:0 12px 32px rgba(0,0,0,.25);
+}
+/* Pins remain individually actionable, but are quieter and more consistent at map scale. */
+.pin{
+  width:19px;height:24px;
+  filter:drop-shadow(0 2px 3px rgba(13,19,15,.42));
+}
+.pin svg{overflow:visible}
+.pin.on{transform:translateY(-3px) scale(1.2)}
+.pin.on::after{
+  color:#f4eddd;
+  background:#1a231c;
+  border-color:rgba(207,177,111,.55);
+  box-shadow:0 5px 16px rgba(0,0,0,.28);
+}
+
+/* Section rhythm and editorial hierarchy. */
+section{padding-top:52px}
+.sechead{padding:0 22px;margin-bottom:19px}
+.sechead h2{font-size:33px;letter-spacing:-.018em;color:#f1ecdf}
+.sechead .deva{color:#c9aa6b;margin-bottom:9px}
+.sechead .deva::before{background:rgba(201,170,103,.48)}
+.sechead small{color:#a49b87}
+.fresco{opacity:.27;filter:sepia(.25)}
+.hs{gap:18px;padding-left:22px;padding-right:22px}
+.card{width:218px}
+.card .win{
+  border-radius:112px 112px 12px 12px;
+  outline:1px solid rgba(204,174,112,.4);
+  outline-offset:4px;
+  box-shadow:0 20px 38px -24px rgba(0,0,0,.7);
+}
+.card .win svg{filter:saturate(.72) brightness(.88)}
+.card h3{color:#f0e9d9;font-size:25px;margin-top:19px}
+.card p{color:#aaa18e}
+.tag{border-color:rgba(220,204,167,.2);color:#c4b99f;background:rgba(240,232,211,.035)}
+.tag.live{background:#71363a;color:#f3e9d9}
+
+/* Date panel and offers feel like crafted surfaces, not generic cards. */
+.now{
+  background:linear-gradient(145deg,#202a22,#18211b 78%);
+  border-color:rgba(213,187,130,.22);
+  box-shadow:0 22px 50px -34px rgba(0,0,0,.8);
+}
+.now .band{height:5px;opacity:.7}
+.now .body{padding:24px 22px 20px}
+.now h3{color:#f0e9d9;font-size:32px}
+.now .sub{color:#b5ac98}
+.upc{border-color:rgba(226,211,177,.12);color:#e7dfcf}
+.upc b{font-size:20px}
+.upc em{color:#d4b878}
+.offers{gap:14px;padding:0 22px}
+.offer{
+  min-height:112px;
+  padding:21px 22px;
+  border-radius:18px;
+  background:linear-gradient(125deg,#54272d,#321b20 76%);
+  border-color:rgba(214,189,130,.24);
+  box-shadow:0 16px 35px -27px rgba(0,0,0,.75);
+}
+.offer b{font-size:42px;color:#dfc58d}
+.offer div{color:#f2e8d8}
+.offer span{color:#c8b59d}
+.plan-us{
+  background:linear-gradient(145deg,#54272d,#2e1a1e);
+  border-color:rgba(214,189,130,.35);
+  box-shadow:0 22px 50px -34px rgba(0,0,0,.8);
+}
+.plan-us h2{color:#e2c98e}
+.plan-us p{color:#d5c4ad}
+.btn.wa{background:#286b4b;border-color:#397b59}
+
+/* Search and listing rows: consistent contrast and quieter dividers. */
+.dsearch input{
+  background:#1b241d;
+  color:#f1ecdf;
+  border-color:rgba(224,210,177,.2);
+  border-radius:14px;
+}
+.dsearch input::placeholder{color:#99927f}
+.dsearch input:focus{border-color:rgba(207,177,111,.65);box-shadow:0 0 0 3px rgba(207,177,111,.08)}
+.list{padding:0 22px}
+.row{border-color:rgba(224,210,177,.13);gap:17px;padding:17px 0}
+.row .th{
+  outline-color:rgba(204,174,112,.4);
+  box-shadow:0 7px 18px rgba(0,0,0,.18);
+}
+.row .th svg{filter:saturate(.72) brightness(.86)}
+.row h3{color:#f0e9d9;font-size:21px}
+.row p{color:#aaa18e}
+.row .meta{color:#d0b477}
+.row .go{color:#d0b477}
+.dmore{color:#dfc58d;border-color:rgba(207,177,111,.48)}
+.dmore:hover{background:rgba(207,177,111,.1)}
+.dnote,.foot{color:#948d7b}
+
+/* Bottom bar: a stable five-stop rhythm; Surprise is a compact labelled action. */
+nav.bar{
+  left:14px;right:14px;bottom:calc(12px + var(--safe-b));
+  max-width:520px;
+  padding:7px;
+  border-radius:20px;
+  background:rgba(24,32,26,.91);
+  border:1px solid rgba(218,199,158,.2);
+  box-shadow:0 18px 45px -18px rgba(0,0,0,.72),inset 0 1px rgba(255,255,255,.045);
+  backdrop-filter:blur(22px) saturate(1.25);
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);
+}
+nav.bar a{
+  min-height:49px;
+  gap:4px;
+  color:#a69e8a;
+  font-size:10px;
+  border-radius:13px;
+}
+nav.bar a svg{width:19px;height:19px}
+nav.bar a.on{color:#e0c487;background:rgba(207,177,111,.075)}
+nav.bar .surprise{
+  width:auto;height:44px;min-width:78px;
+  margin:0 3px;padding:0 12px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#dfc58d,#a98549);
+  color:#182018;
+  box-shadow:0 7px 18px -9px rgba(0,0,0,.8);
+}
+nav.bar .surprise svg{width:18px;height:18px}
+nav.bar .surprise span{
+  position:static;width:auto;height:auto;overflow:visible;clip:auto;
+  font-size:10px;font-weight:700;letter-spacing:.015em;
+}
+nav.bar .surprise:hover{transform:translateY(-1px)}
+
+/* Detail sheet stays light for reading, with a warmer and more deliberate handle. */
+#scrim{background:rgba(4,8,5,.68)}
+#sheet{box-shadow:0 -24px 70px rgba(0,0,0,.55)}
+#sheet .inlay{background:#e5decc}
+#sheet .scene{outline-color:rgba(139,111,50,.48)}
+#sheet .x{background:#1b211b;color:#e1c78e}
+
+/* Responsive refinements. */
+@media (min-width:760px){
+  .wrap{max-width:620px}
+  .mapframe{margin-left:18px;margin-right:18px}
+  .mapwin{height:min(66vh,620px)}
+}
+@media (max-width:390px){
+  header.top{padding-left:17px;padding-right:17px;gap:10px}
+  header.top .logo svg{height:36px}
+  header.top h1{font-size:30px}
+  header.top p{font-size:10.5px}
+  .when{font-size:9px}
+  .chips{padding-left:16px;padding-right:16px}
+  .mapframe{margin-left:12px;margin-right:12px}
+  .mapwin{min-height:360px;height:58vh;border-radius:20px}
+  nav.bar{left:8px;right:8px;padding:6px}
+  nav.bar .surprise{min-width:70px;padding:0 9px}
+  nav.bar a{font-size:9px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card,.offer,.now,.mapwin,.sechead{animation:none!important}
+}
