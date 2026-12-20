@@ -593,3 +593,69 @@ nav.bar{max-width:560px}
   .mapframe{margin-left:20px;margin-right:20px}
   .mapwin{height:min(68vh,650px)}
 }
+
+
+/* ── Cinematic card loops: layered depth and slow ambient motion ── */
+.card .win{
+  perspective:900px;
+  transform-style:preserve-3d;
+  isolation:isolate;
+  background:#17231d;
+  box-shadow:0 24px 42px -24px rgba(0,0,0,.82), inset 0 0 0 1px rgba(240,220,174,.12);
+}
+.card-scene{
+  position:absolute;inset:-2%;
+  transform:translateZ(0) scale(1.035);
+  transform-style:preserve-3d;
+  animation:dwaar-scene-drift 18s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.card-scene svg{
+  width:100%;height:100%;display:block;
+  filter:saturate(.82) contrast(1.04) brightness(.9);
+  transform:translateZ(12px) scale(1.02);
+  animation:dwaar-scene-breathe 13s ease-in-out infinite alternate;
+}
+.card-atmosphere{
+  position:absolute;inset:-25%;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 72% 22%,rgba(255,224,164,.24),transparent 28%),
+    radial-gradient(ellipse at 18% 76%,rgba(112,165,145,.16),transparent 34%),
+    linear-gradient(118deg,transparent 28%,rgba(255,245,219,.13) 48%,transparent 65%);
+  mix-blend-mode:screen;
+  transform:translate3d(-8%,2%,22px) rotate(-5deg);
+  animation:dwaar-atmosphere 16s ease-in-out infinite alternate;
+}
+.card .win::before{
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,13,10,.02),transparent 45%,rgba(7,12,9,.2));
+  box-shadow:inset 0 0 32px rgba(5,10,7,.22);
+}
+.card .win::after{
+  content:"";position:absolute;inset:-40% -65%;z-index:4;pointer-events:none;
+  background:linear-gradient(112deg,transparent 42%,rgba(255,242,207,.17) 49%,transparent 56%);
+  transform:translate3d(-32%,0,30px) rotate(8deg);
+  animation:dwaar-card-glint 11s ease-in-out infinite;
+}
+@keyframes dwaar-scene-drift{
+  0%{transform:translate3d(-.6%,.4%,0) rotateX(0deg) rotateY(-1.2deg) scale(1.035)}
+  100%{transform:translate3d(.6%,-.5%,12px) rotateX(1.4deg) rotateY(1.2deg) scale(1.075)}
+}
+@keyframes dwaar-scene-breathe{
+  0%{transform:translateZ(12px) scale(1.02);filter:saturate(.78) contrast(1.02) brightness(.88)}
+  100%{transform:translateZ(20px) scale(1.055);filter:saturate(.92) contrast(1.06) brightness(.98)}
+}
+@keyframes dwaar-atmosphere{
+  0%{transform:translate3d(-8%,2%,22px) rotate(-5deg);opacity:.52}
+  100%{transform:translate3d(8%,-2%,30px) rotate(5deg);opacity:.9}
+}
+@keyframes dwaar-card-glint{
+  0%,18%{transform:translate3d(-36%,0,30px) rotate(8deg);opacity:0}
+  32%{opacity:1}
+  58%,100%{transform:translate3d(36%,0,30px) rotate(8deg);opacity:0}
+}
+.card:hover .card-scene{animation-duration:9s}
+.card:hover .card-atmosphere{animation-duration:9s}
+@media(prefers-reduced-motion:reduce){
+  .card-scene,.card-scene svg,.card-atmosphere,.card .win::after{animation:none!important;transform:none!important}
+}
