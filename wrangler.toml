@@ -9,4 +9,11 @@ binding = "ASSETS"
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "dwaar-media"
+
+[[analytics_engine_datasets]]
+binding = "HITS"
+dataset = "dwaar_hits"
+
+[observability]
+enabled = true
 # Secret (not in this file):  npx wrangler secret put DATABASE_URL

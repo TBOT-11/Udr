@@ -1,0 +1,23 @@
+# Deploys to Cloudflare Workers (free plan) when main changes and the checks pass.
+# One-time setup: repo Settings > Secrets and variables > Actions, add
+#   CLOUDFLARE_API_TOKEN   (token with "Edit Cloudflare Workers" permission)
+#   CLOUDFLARE_ACCOUNT_ID
+# The Neon connection string stays a Worker secret (npx wrangler secret put DATABASE_URL), never in GitHub.
+name: deploy
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+concurrency: { group: deploy, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/check-data.mjs
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

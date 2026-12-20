@@ -1,5 +1,5 @@
 /* Dwaar app logic. No framework, no build step. */
-(() => {
+(async () => {
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,6 +37,15 @@
   $('#enter').onclick = enter;
   $('#skip').onclick = enter;
 
+  /* ───── Content: Neon via the Worker (edge cached). Falls back to data.js if it is slow or down. ───── */
+  const DATA = { places: PLACES, news: NEWS, offers: OFFERS, events: EVENTS };
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1800);
+    const r = await fetch('/api/content', { signal: ctl.signal }); clearTimeout(t);
+    if (r.ok) { const c = await r.json(); for (const k of Object.keys(DATA)) if (Array.isArray(c[k]) && c[k].length) DATA[k] = c[k]; }
+  } catch {}
+  const track = (kind, id) => { try { navigator.sendBeacon('/api/hit', new Blob([JSON.stringify({ kind, id })], { type: 'application/json' })); } catch {} };
+
   /* ───── Date, sunset ───── */
   const now = new Date();
   $('#today').textContent = now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -57,7 +66,7 @@
   $('#sunset').textContent = sunsetIST(now, 24.58, 73.68);
 
   /* ───── Helpers ───── */
-  const P = PLACES.map(([id, name, cat, lat, lng, tag, price, blurb, ok]) => ({ id, name, cat, lat, lng, tag, price, blurb, ok }));
+  const P = DATA.places.map(([id, name, cat, lat, lng, tag, price, blurb, ok]) => ({ id, name, cat, lat, lng, tag, price, blurb, ok }));
   const byId = Object.fromEntries(P.map((p) => [p.id, p]));
   let cat = 'all';
   const visible = () => P.filter((p) => cat === 'all' || p.cat === cat);
@@ -83,8 +92,8 @@
     $('#list').innerHTML = f.map(row).join('');
     $('#count').textContent = f.length + ' places';
   }
-  $('#newrow').innerHTML = NEWS.map((id) => card(byId[id], true)).join('');
-  $('#offerlist').innerHTML = OFFERS.map((o) => `<div class="offer"><b>${esc(o[0])}</b><div>${esc(o[1])}<span>${esc(o[2])}</span></div></div>`).join('');
+  $('#newrow').innerHTML = DATA.news.filter((id) => byId[id]).map((id) => card(byId[id], true)).join('');
+  $('#offerlist').innerHTML = DATA.offers.map((o) => `<div class="offer"><b>${esc(o[0])}</b><div>${esc(o[1])}<span>${esc(o[2])}</span></div></div>`).join('');
   document.addEventListener('click', (e) => { const c = e.target.closest('[data-id].card,[data-id].row'); if (c) openSheet(c.dataset.id, true); });
   renderList();
 
@@ -93,7 +102,7 @@
   let current = null;
   function openSheet(id, fly) {
     const p = byId[id]; if (!p) return;
-    current = id;
+    current = id; track('open', id);
     const osm = `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=18/${p.lat}/${p.lng}`;
     const dir = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=%3B${p.lat}%2C${p.lng}`;
     const geo = `geo:${p.lat},${p.lng}?q=${p.lat},${p.lng}(${encodeURIComponent(p.name)})`;
@@ -109,6 +118,7 @@
       <button class="x" id="close" aria-label="Close">×</button>`;
     sheet.classList.add('open'); scrim.classList.add('on'); sheet.scrollTop = 0;
     $('#close').onclick = closeSheet;
+    const waBtn = sheet.querySelector('.btn.wa'); if (waBtn) waBtn.addEventListener('click', () => track('whatsapp', id));
     markers.forEach((m, k) => m.el.classList.toggle('on', k === id));
     if (fly && map) map.easeTo({ center: [p.lng, p.lat], zoom: Math.max(map.getZoom(), 15), pitch: 60, duration: 1100, padding: { bottom: 300, top: 0, left: 0, right: 0 } });
     if (fly) $('#top').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -203,7 +213,7 @@
 
   /* ───── Date-aware events ───── */
   const day = 864e5, tdy = new Date(now.toDateString());
-  const EV = EVENTS.map(([name, s, e, blurb]) => {
+  const EV = DATA.events.map(([name, s, e, blurb]) => {
     let a = new Date(tdy.getFullYear(), s[0] - 1, s[1]), b = new Date(tdy.getFullYear(), e[0] - 1, e[1]);
     if (b < tdy) { a = new Date(a.getFullYear() + 1, a.getMonth(), a.getDate()); b = new Date(b.getFullYear() + 1, b.getMonth(), b.getDate()); }
     return { name, a, b, blurb };
@@ -232,6 +242,7 @@
     const f = visible(); if (!f.length) return;
     const p = f[Math.floor(Math.random() * f.length)];
     pup.classList.remove('go'); void pup.offsetWidth; pup.classList.add('go');
+    track('surprise', p.id);
     setTimeout(() => openSheet(p.id, true), reduce ? 0 : 1100);
   };
 

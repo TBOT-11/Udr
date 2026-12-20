@@ -1,9 +1,11 @@
-// Dwaar Worker. Static files come from ./public (free, unlimited). This code only runs for
+// Dwaar Worker. Static files come from ./public (free, unlimited). This code only runs for:
+//   /api/content  -> places, offers, events, news from Neon, cached at the edge for 1 hour
+//   /api/hit      -> privacy-friendly tap counter (Cloudflare Analytics Engine, no cookies, no IPs)
 //   /api/enquiry  -> saved to Neon Postgres over HTTPS
 //   /media/*      -> photos from the R2 bucket, edge-cached for a day
 // Secret: DATABASE_URL (Neon connection string) is a Worker secret, never in code.
 const MAX_BODY = 10_000;
-const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...h } });
 const clean = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
 async function neon(env, query, params = []) {
@@ -11,6 +13,42 @@ async function neon(env, query, params = []) {
   const r = await fetch(`https://${host}/sql`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Neon-Connection-String': env.DATABASE_URL, 'Neon-Raw-Text-Output': 'true' }, body: JSON.stringify({ query, params }) });
   if (!r.ok) throw new Error(`neon ${r.status}`);
   return r.json();
+}
+
+// Content lives in Neon so it can be edited with plain SQL, no redeploy. One hour at the edge keeps the free
+// database asleep almost all day; if Neon is down the page falls back to the copy built into data.js.
+async function content(request, env, ctx) {
+  const key = new Request(new URL('/api/content', request.url).toString());
+  const hit = await caches.default.match(key);
+  if (hit) return hit;
+  try {
+    const res = await neon(env, 'SELECT key, data FROM content');
+    const out = {};
+    for (const row of res.rows) {
+      const k = row.key ?? row[0], v = row.data ?? row[1];
+      out[k] = typeof v === 'string' ? JSON.parse(v) : v;
+    }
+    if (!out.places || !out.places.length) throw new Error('empty content');
+    const r = json(out, 200, { 'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400' });
+    ctx.waitUntil(caches.default.put(key, r.clone()));
+    return r;
+  } catch (e) {
+    console.error('content failed', e);
+    return json({ ok: false }, 503);
+  }
+}
+
+const HIT_KINDS = new Set(['open', 'whatsapp', 'surprise']);
+async function hit(request, env) {
+  if (request.method !== 'POST') return json({ ok: false }, 405);
+  try {
+    const t = await request.text();
+    if (t.length > 300) return json({ ok: false }, 413);
+    const b = JSON.parse(t);
+    if (!HIT_KINDS.has(b.kind) || !/^[a-z0-9]{2,6}$/.test(String(b.id))) return json({ ok: false }, 400);
+    if (env.HITS) env.HITS.writeDataPoint({ blobs: [b.kind, b.id], doubles: [1], indexes: [b.id] });
+    return new Response(null, { status: 204 });
+  } catch { return json({ ok: false }, 400); }
 }
 
 async function enquiry(request, env) {
@@ -32,8 +70,8 @@ async function media(request, env, ctx, url) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
   const key = decodeURIComponent(url.pathname.slice('/media/'.length));
   if (!key || key.includes('..') || !MEDIA.test(key)) return new Response('Not found', { status: 404 });
-  const hit = await caches.default.match(request);
-  if (hit) return hit;
+  const cached = await caches.default.match(request);
+  if (cached) return cached;
   const obj = await env.MEDIA.get(key);
   if (!obj) return new Response('Not found', { status: 404 });
   const h = new Headers(); obj.writeHttpMetadata(h); h.set('ETag', obj.httpEtag); h.set('Cache-Control', 'public, max-age=86400, immutable');
@@ -45,10 +83,13 @@ async function media(request, env, ctx, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/enquiry') return enquiry(request, env);
-    if (url.pathname.startsWith('/media/')) return media(request, env, ctx, url);
-    if (url.pathname === '/api/health') return json({ ok: true });
-    if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'Not found.' }, 404);
+    const p = url.pathname;
+    if (p === '/api/content') return request.method === 'GET' ? content(request, env, ctx) : json({ ok: false }, 405);
+    if (p === '/api/hit') return hit(request, env);
+    if (p === '/api/enquiry') return enquiry(request, env);
+    if (p.startsWith('/media/')) return media(request, env, ctx, url);
+    if (p === '/api/health') return json({ ok: true });
+    if (p.startsWith('/api/')) return json({ ok: false, error: 'Not found.' }, 404);
     return env.ASSETS.fetch(request);
   }
 };
