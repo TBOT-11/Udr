@@ -1,0 +1,12 @@
+name = "dwaar"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "dwaar-media"
+# Secret (not in this file):  npx wrangler secret put DATABASE_URL

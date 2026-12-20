@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dwaar · Udaipur, through the arch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Dwaar is a mobile-first guide to Udaipur. A real map of the city of lakes with sights, cafés, stays, events, offers and a date-aware Shilpgram fair map.">
+<meta name="theme-color" content="#070d09">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Figtree:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<div id="portal" role="dialog" aria-label="Entry portal">
+  <div class="rays"></div>
+  <div class="pbrand"><div class="deva goldtext">द्वार</div><b>Dwaar</b><small>Udaipur, through the arch</small></div>
+  <div class="pwrap"><div class="pglow"></div><div class="stage" id="stage"></div></div>
+  <button id="enter">Step through</button>
+  <button id="skip" aria-label="Skip intro">SKIP</button>
+</div>
+
+<main class="wrap" id="top">
+  <header class="top">
+    <span class="logo" id="logo"></span>
+    <div><h1><span class="goldtext">Dwaar</span><span class="deva">द्वार</span></h1><p>Step through the city of lakes</p></div>
+    <div class="when"><b id="today"></b>Udaipur<br>sunset <i id="sunset"></i></div>
+  </header>
+
+  <div class="chips" id="chips" role="group" aria-label="Filter places"></div>
+
+  <div class="mapframe">
+    <div class="mapwin">
+      <div id="map" aria-label="Map of Udaipur"></div>
+      <button class="compass" id="compass" aria-label="Reset map to north">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#f3e3c8" stroke-width="1" opacity=".8"/><path d="M20 4L25 20L20 36L15 20Z" fill="#f3e3c8"/><path d="M20 4L25 20H15Z" fill="#E7C468"/><circle cx="20" cy="20" r="2.2" fill="#7C3320"/></svg>
+      </button>
+      <div class="mapnote" id="mapnote"></div>
+    </div>
+  </div>
+  <p class="maphint">Drag to explore · two fingers to tilt · tap a pin</p>
+
+  <section id="new"><div class="sechead"><div><span class="deva">नया</span><h2>What's new</h2></div><small>this week</small></div><div class="hs" id="newrow"></div></section>
+
+  <section id="now"><div class="sechead"><div><span class="deva">आज</span><h2>Happening by date</h2></div><small id="nowdate"></small></div><div class="now" id="nowbox"></div></section>
+
+  <section id="offers"><div class="sechead"><div><span class="deva">ऑफ़र</span><h2>Offers</h2></div><small>show this screen</small></div><div class="offers" id="offerlist"></div></section>
+
+  <div class="fresco" style="margin-top:34px"></div>
+
+  <section id="all" style="padding-top:20px"><div class="sechead"><div><span class="deva">सब कुछ</span><h2>All of Udaipur</h2></div><small id="count"></small></div><div class="list" id="list"></div></section>
+
+  <div class="plan-us">
+    <h2 class="goldtext">Plan it with a local</h2>
+    <p>Tell us your dates and group. We reply on WhatsApp with stays, boats and tables that actually have space.</p>
+    <a class="btn wa" id="waMain" target="_blank" rel="noopener">Chat on WhatsApp</a>
+  </div>
+
+  <p class="foot"><span class="band"></span>Pins, hours and offers are sample data until each venue confirms. Pins marked approximate are being checked against OpenStreetMap. Check on WhatsApp before you go.<br>Map data © OpenStreetMap contributors · tiles by OpenFreeMap</p>
+</main>
+
+<div id="scrim"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Place details"></div>
+<div id="puppet" aria-hidden="true"></div>
+
+<nav class="bar" aria-label="Main">
+  <a href="#top" class="on" data-s="top"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Map</a>
+  <a href="#new" data-s="new"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 16.7 6.4 20.1l1.4-6.3L3 9.5l6.4-.6z"/></svg>New</a>
+  <button class="surprise" id="spin" aria-label="Surprise me"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5l2-2v6h-6l2.5-2.5A5 5 0 0 0 7 12M20 12a8 8 0 0 1-14 5l-2 2v-6h6l-2.5 2.5A5 5 0 0 0 17 12"/></svg><span>Surprise</span></button>
+  <a href="#now" data-s="now"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Dates</a>
+  <a href="#offers" data-s="offers"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.5"/></svg>Offers</a>
+</nav>
+
+<script src="/art.js"></script>
+<script src="/data.js"></script>
+<script src="/vendor/maplibre-gl.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
