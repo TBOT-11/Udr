@@ -19,7 +19,7 @@
   /* logo + favicon */
   $('#logo').innerHTML = Art.logo({ size: 44 });
 
-  /* ───── Portal ───── */
+  /* ───── Portal: the carved doors open by themselves, the camera glides through the arch ───── */
   const portal = $('#portal');
   const seen = (() => { try { return sessionStorage.getItem('dwaar-in') === '1'; } catch { return false; } })();
   let portalTimer;
@@ -30,11 +30,16 @@
   };
   if (seen) portal.classList.add('gone');
   else {
-    $('#stage').innerHTML = Art.portalLayers();
-    if (reduce) portal.style.setProperty('--fly-delay', '0s');
-    portalTimer = setTimeout(enter, reduce ? 1500 : 9400);
+    const imgs = [...portal.querySelectorAll('.gate img')].map((im) => im.decode ? im.decode().catch(() => {}) : Promise.resolve());
+    const giveUp = setTimeout(enter, 4000);             // slow network: skip the intro rather than make anyone wait
+    Promise.all([...new Set(imgs)]).then(() => {
+      if (portal.classList.contains('gone')) return;
+      clearTimeout(giveUp);
+      portal.classList.add('ready');
+      if (!reduce) portal.classList.add('run');
+      portalTimer = setTimeout(enter, reduce ? 1400 : 7000);
+    });
   }
-  $('#enter').onclick = enter;
   $('#skip').onclick = enter;
 
   /* ───── Content: Neon via the Worker (edge cached). Falls back to data.js if it is slow or down. ───── */

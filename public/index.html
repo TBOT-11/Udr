@@ -16,10 +16,16 @@
 <body>
 
 <div id="portal" role="dialog" aria-label="Entry portal">
-  <div class="rays"></div>
+  <div class="pbg"><div class="rays"></div></div>
+  <div class="gate" id="gate" aria-hidden="true">
+    <div class="glow"></div>
+    <img class="arch" src="/img/arch.webp" alt="" decoding="async">
+    <div class="door l"><img src="/img/doors.webp" alt="" decoding="async"></div>
+    <div class="door r"><img src="/img/doors.webp" alt="" decoding="async"></div>
+    <img class="col cl" src="/img/column.webp" alt="" decoding="async">
+    <img class="col cr" src="/img/column.webp" alt="" decoding="async">
+  </div>
   <div class="pbrand"><div class="deva goldtext">द्वार</div><b>Dwaar</b><small>Udaipur, through the arch</small></div>
-  <div class="pwrap"><div class="pglow"></div><div class="stage" id="stage"></div></div>
-  <button id="enter">Step through</button>
   <button id="skip" aria-label="Skip intro">SKIP</button>
 </div>
 
