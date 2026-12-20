@@ -502,3 +502,94 @@ nav.bar .surprise:hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){
   .card,.offer,.now,.mapwin,.sechead{animation:none!important}
 }
+
+
+/* ── Studio art direction: editorial composition, stronger spatial cadence ── */
+.wrap{max-width:640px}
+header.top{
+  position:relative;
+  padding-top:calc(28px + var(--safe-t));
+  padding-bottom:18px;
+  border-bottom:1px solid rgba(220,202,162,.12);
+}
+header.top::after{
+  content:"A FIELD GUIDE TO THE CITY OF LAKES";
+  position:absolute;left:22px;bottom:5px;
+  color:rgba(214,198,161,.54);
+  font:600 8px/1 var(--sans);
+  letter-spacing:.19em;
+}
+header.top h1{font-size:clamp(34px,8vw,42px);line-height:.9}
+header.top h1 .goldtext{
+  background:linear-gradient(110deg,#f2e4c2 0%,#c7a568 58%,#8f7549 100%);
+  -webkit-background-clip:text;background-clip:text;
+}
+header.top p{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#c2b69b}
+.when{padding:7px 0 2px 12px;border-left:1px solid rgba(207,177,111,.28)}
+.when b{font-size:17px;letter-spacing:-.02em}
+.chips{padding-top:18px;padding-bottom:19px}
+.mapframe{margin-left:16px;margin-right:16px}
+.mapwin{
+  height:min(65vh,610px);
+  min-height:410px;
+  border-radius:26px;
+  border-color:rgba(221,199,150,.5);
+  box-shadow:0 30px 70px -38px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.035);
+}
+.maphint{
+  margin:13px 22px 0;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  text-transform:uppercase;font-size:9px;letter-spacing:.14em;color:#b0a58e;
+}
+.maphint::before,.maphint::after{
+  content:"";width:22px;height:1px;background:rgba(207,177,111,.34)
+}
+section{padding-top:64px}
+.sechead{margin-bottom:22px}
+.sechead h2{font-size:clamp(34px,8vw,40px);line-height:.94;letter-spacing:-.035em}
+.sechead .deva{font-size:11px;letter-spacing:.13em}
+.sechead small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#c1b18e}
+.card{width:230px}
+.card .win{border-radius:118px 118px 14px 14px;outline-offset:5px}
+.card h3{font-size:26px;letter-spacing:-.02em}
+.card p{font-size:12.5px;line-height:1.55}
+.now{border-radius:22px}
+.now .body{padding:27px 24px 22px}
+.now h3{font-size:35px;letter-spacing:-.025em}
+.offers{grid-template-columns:1fr 1fr;align-items:stretch}
+.offer{min-height:132px;align-items:flex-start;flex-direction:column;justify-content:space-between;gap:14px;padding:18px}
+.offer b{font-size:38px}
+.offer div{font-size:14px}
+.offer span{font-size:11.5px}
+.dsearch{margin-bottom:10px}
+.dsearch input{height:54px;border-radius:15px;padding-left:18px}
+.row{padding:19px 0}
+.row .th{width:58px;height:68px}
+.row h3{font-size:22px}
+.plan-us{margin-top:58px;padding:34px 26px;border-radius:22px}
+.plan-us h2{font-size:36px}
+.plan-us p{max-width:390px;margin:11px auto 20px;line-height:1.6}
+.foot{padding-top:32px;padding-bottom:24px;letter-spacing:.015em}
+nav.bar{max-width:560px}
+@media(max-width:420px){
+  .wrap{max-width:100%}
+  header.top{padding-left:18px;padding-right:18px}
+  header.top::after{left:18px;font-size:7px;letter-spacing:.15em}
+  .chips{padding-top:17px}
+  .mapframe{margin-left:12px;margin-right:12px}
+  .mapwin{height:59vh;min-height:360px;border-radius:21px}
+  section{padding-top:54px}
+  .offers{gap:9px;padding:0 16px}
+  .offer{min-height:122px;padding:15px;border-radius:15px}
+  .offer b{font-size:34px}
+  .offer div{font-size:13px}
+  .sechead{padding-left:18px;padding-right:18px}
+  .now{margin-left:16px;margin-right:16px}
+  .dsearch{padding-left:18px;padding-right:18px}
+  .list{padding-left:18px;padding-right:18px}
+}
+@media(min-width:760px){
+  .wrap{max-width:680px}
+  .mapframe{margin-left:20px;margin-right:20px}
+  .mapwin{height:min(68vh,650px)}
+}
