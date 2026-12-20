@@ -9,12 +9,12 @@ const CONFIG = {
 };
 
 const CATS = {
-  see:   { label: 'Sights',      color: '#F2B55A' },
-  eat:   { label: 'Eat & café',  color: '#E8703F' },
-  stay:  { label: 'Stay',        color: '#E7C468' },
-  event: { label: 'Events',      color: '#EE5D8D' },
-  quest: { label: 'Side quests', color: '#4FD1C5' },
-  gem:   { label: 'Hidden',      color: '#B9A2FF' }
+  see:   { label: 'Sights',      color: '#D2B26F' },
+  eat:   { label: 'Eat & café',  color: '#C96F4A' },
+  stay:  { label: 'Stay',        color: '#9DB596' },
+  event: { label: 'Events',      color: '#BF6A86' },
+  quest: { label: 'Side quests', color: '#5FA6A0' },
+  gem:   { label: 'Hidden',      color: '#9C90CE' }
 };
 
 const PLACES = [

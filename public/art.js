@@ -165,7 +165,7 @@ const Art = (() => {
   }
 
   /* pin: little arch-shaped pin */
-  const pin = (color) => `<svg viewBox="0 0 34 44" width="34" height="44" aria-hidden="true"><ellipse cx="17" cy="41" rx="8" ry="2.4" fill="#000" opacity=".45"/><path d="${foilArch(17, 38, 26, 36, 4, 0, .45)}Z" fill="${color}" stroke="#0a130e" stroke-width="1.6" stroke-linejoin="round"/><path d="${foilArch(17, 38, 26, 36, 4, 0, .45)}Z" fill="none" stroke="#f6e4b0" stroke-width=".7" transform="translate(17 38) scale(.86) translate(-17 -38)"/><circle cx="17" cy="22" r="3.6" fill="#0a130e"/><circle cx="17" cy="22" r="1.4" fill="#f6e4b0"/></svg>`;
+  const pin = (color) => `<svg viewBox="0 0 22 28" aria-hidden="true"><path d="M11 27S2 18 2 11a9 9 0 0 1 18 0c0 7-9 16-9 16z" fill="#14120f" stroke="${color}" stroke-width="1.6"/><circle cx="11" cy="11" r="3.6" fill="${color}"/></svg>`;
 
   return { foilArch, logo, portalLayers, mandana, bandhej, fresco, leheriya, kathputli, inlay, scene, pin };
 })();

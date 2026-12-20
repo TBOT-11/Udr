@@ -86,10 +86,10 @@
 
   /* ───── Cards, rows, lists ───── */
   const card = (p, live) => `<button class="card" data-id="${p.id}"><div class="win">${Art.scene(p.cat, 'c' + p.id)}</div><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><span class="tag">${CATS[p.cat].label}</span><span class="tag${live ? ' live' : ''}">${esc(p.tag)}</span></button>`;
-  const row = (p) => `<button class="row" data-id="${p.id}"><span class="th">${Art.scene(p.cat, 'r' + p.id)}</span><span><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><div class="meta">${CATS[p.cat].label.toUpperCase()} · ${esc(p.price)}</div></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
+  const row = (p) => `<button class="row" data-id="${p.id}"><span class="th">${Art.scene(p.cat, 'r' + p.id)}</span><span><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><div class="meta">${CATS[p.cat].label} · ${esc(p.price)}</div></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
   const KIND = { restaurant: 'Restaurant', cafe: 'Café', fast_food: 'Quick bite', bar: 'Bar', bakery: 'Bakery', confectionery: 'Sweets', hotel: 'Hotel', guest_house: 'Guest house', hostel: 'Hostel', apartment: 'Apartment', museum: 'Museum', gallery: 'Gallery', attraction: 'Attraction', castle: 'Fort', monument: 'Monument', viewpoint: 'Viewpoint', park: 'Park', garden: 'Garden', marketplace: 'Market', artwork: 'Artwork', place_of_worship: 'Temple or shrine', ruins: 'Ruins', city_gate: 'City gate', jewelry: 'Jewellery', gift: 'Gifts' };
   let X = [], xshown = 30, q = '';
-  const xrow = (d) => `<button class="row xr" data-x="${d.id}"><span><h3>${esc(d.name)}</h3><div class="meta">${CATS[d.cat].label.toUpperCase()} · ${esc(d.kind)}${d.hours ? ' · ' + esc(d.hours) : ''}</div></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  const xrow = (d) => `<button class="row xr" data-x="${d.id}"><span><h3>${esc(d.name)}</h3><div class="meta">${CATS[d.cat].label} · ${esc(d.kind)}${d.hours ? ' · ' + esc(d.hours) : ''}</div></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>`;
   const hit = (s) => !q || s.toLowerCase().includes(q);
   function renderList() {
     const f = visible().filter((p) => hit(p.name) || hit(p.tag));
@@ -107,7 +107,7 @@
     if (!map || !X.length || map.getSource('xp')) return;
     map.addSource('xp', { type: 'geojson', data: { type: 'FeatureCollection', features: X.map((d) => ({ type: 'Feature', properties: { id: d.id, cat: d.cat }, geometry: { type: 'Point', coordinates: [d.lng, d.lat] } })) } });
     const col = ['match', ['get', 'cat'], ...Object.entries(CATS).flatMap(([k, v]) => [k, v.color]), '#E7C468'];
-    map.addLayer({ id: 'xdots', type: 'circle', source: 'xp', minzoom: 13, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 2.5, 17, 6], 'circle-color': col, 'circle-opacity': 0.85, 'circle-stroke-color': '#070d09', 'circle-stroke-width': 1 } });
+    map.addLayer({ id: 'xdots', type: 'circle', source: 'xp', minzoom: 13, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 1.4, 15, 2.8, 17, 6], 'circle-color': col, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.35, 15.5, 0.9], 'circle-stroke-color': '#070d09', 'circle-stroke-width': 1 } });
     map.on('click', 'xdots', (e) => { const f = e.features[0]; if (!f) return; const d = X.find((x) => x.id === f.properties.id); if (d) { byId[d.id] = { id: d.id, name: d.name, cat: d.cat, lat: d.lat, lng: d.lng, tag: d.kind, price: 'Ask for price', ok: 1, extra: d, blurb: 'Listed on OpenStreetMap. Check hours and prices with the place before you go.' }; openSheet(d.id, true); } });
     map.on('mouseenter', 'xdots', () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'xdots', () => { map.getCanvas().style.cursor = ''; });
@@ -170,31 +170,31 @@
       glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
       sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' } },
       layers: [
-        { id: 'bg', type: 'background', paint: { 'background-color': '#0b1711' } },
-        L('wood', 'fill', 'osm', 'landcover', { 'fill-color': '#112a1c', 'fill-opacity': 0.9 }, { filter: ['in', 'class', 'wood', 'forest'] }),
-        L('grass', 'fill', 'osm', 'landcover', { 'fill-color': '#0f2218' }, { filter: ['in', 'class', 'grass', 'farmland'] }),
-        L('landuse', 'fill', 'osm', 'landuse', { 'fill-color': '#12271c' }, { filter: ['in', 'class', 'residential', 'suburb', 'neighbourhood', 'commercial', 'retail'] }),
-        L('park', 'fill', 'osm', 'park', { 'fill-color': '#173a26', 'fill-opacity': 0.85 }),
-        L('water', 'fill', 'osm', 'water', { 'fill-color': '#0c4350' }),
-        L('waterway', 'line', 'osm', 'waterway', { 'line-color': '#0f4a57', 'line-width': 1.2 }),
-        L('road-minor', 'line', 'osm', 'transportation', { 'line-color': '#2f3a28', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.3, 17, 3] }, { filter: ['in', 'class', 'minor', 'service', 'track', 'path'] }),
-        L('road-main', 'line', 'osm', 'transportation', { 'line-color': '#8d7234', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 17, 5] }, { filter: ['in', 'class', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway'] }),
+        { id: 'bg', type: 'background', paint: { 'background-color': '#12110e' } },
+        L('wood', 'fill', 'osm', 'landcover', { 'fill-color': '#161812', 'fill-opacity': 0.9 }, { filter: ['in', 'class', 'wood', 'forest'] }),
+        L('grass', 'fill', 'osm', 'landcover', { 'fill-color': '#14130f' }, { filter: ['in', 'class', 'grass', 'farmland'] }),
+        L('landuse', 'fill', 'osm', 'landuse', { 'fill-color': '#17150f' }, { filter: ['in', 'class', 'residential', 'suburb', 'neighbourhood', 'commercial', 'retail'] }),
+        L('park', 'fill', 'osm', 'park', { 'fill-color': '#1b2017', 'fill-opacity': 0.85 }),
+        L('water', 'fill', 'osm', 'water', { 'fill-color': '#172a2c' }),
+        L('waterway', 'line', 'osm', 'waterway', { 'line-color': '#1d3538', 'line-width': 1.2 }),
+        L('road-minor', 'line', 'osm', 'transportation', { 'line-color': '#26221b', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 0.3, 17, 3] }, { filter: ['in', 'class', 'minor', 'service', 'track', 'path'] }),
+        L('road-main', 'line', 'osm', 'transportation', { 'line-color': '#6e5d3b', 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.6, 17, 5] }, { filter: ['in', 'class', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway'] }),
         L('bldg', 'fill-extrusion', 'osm', 'building', {
-          'fill-extrusion-color': ['interpolate', ['linear'], ['get', 'render_height'], 0, '#1d3b2c', 30, '#2d5a43', 80, '#4a7a5c'],
+          'fill-extrusion-color': ['interpolate', ['linear'], ['get', 'render_height'], 0, '#221f19', 30, '#322d24', 80, '#4b4435'],
           'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
           'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
           'fill-extrusion-opacity': 0.92
         }, { minzoom: 13.2 }),
-        L('water-name', 'symbol', 'osm', 'water_name', { 'text-color': '#7fc7d0', 'text-halo-color': '#06231f', 'text-halo-width': 1.2 }, { layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': 13, 'text-letter-spacing': 0.2 } }),
-        L('road-name', 'symbol', 'osm', 'transportation_name', { 'text-color': '#cdb778', 'text-halo-color': '#0b1711', 'text-halo-width': 1.3 }, { minzoom: 14.5, layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': 11 } }),
-        L('place', 'symbol', 'osm', 'place', { 'text-color': '#efe3bd', 'text-halo-color': '#0b1711', 'text-halo-width': 1.6 }, { filter: ['in', 'class', 'city', 'town', 'suburb', 'village', 'neighbourhood', 'quarter'], layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11, 16, 15], 'text-transform': 'uppercase', 'text-letter-spacing': 0.14, 'text-max-width': 8 } })
+        L('water-name', 'symbol', 'osm', 'water_name', { 'text-color': '#86a6a6', 'text-halo-color': '#0d1516', 'text-halo-width': 1.2 }, { layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': 13, 'text-letter-spacing': 0.2 } }),
+        L('road-name', 'symbol', 'osm', 'transportation_name', { 'text-color': '#a99a78', 'text-halo-color': '#12110e', 'text-halo-width': 1.3 }, { minzoom: 14.5, layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': 11 } }),
+        L('place', 'symbol', 'osm', 'place', { 'text-color': '#e2d6b8', 'text-halo-color': '#12110e', 'text-halo-width': 1.6 }, { filter: ['in', 'class', 'city', 'town', 'suburb', 'village', 'neighbourhood', 'quarter'], layout: { 'text-field': ['coalesce', ['get', 'name:en'], ['get', 'name']], 'text-font': font, 'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11, 16, 15], 'text-transform': 'uppercase', 'text-letter-spacing': 0.14, 'text-max-width': 8 } })
       ]
     };
   }
   function addMarkers() {
     P.forEach((p, i) => {
       const el = document.createElement('button');
-      el.className = 'pin'; el.type = 'button'; el.setAttribute('aria-label', p.name);
+      el.className = 'pin'; el.type = 'button'; el.dataset.n = p.name; el.setAttribute('aria-label', p.name);
       el.style.animationDelay = 0.4 + i * 0.03 + 's';
       el.innerHTML = Art.pin(CATS[p.cat].color);
       el.onclick = (e) => { e.stopPropagation(); openSheet(p.id, true); };
