@@ -85,7 +85,7 @@
   };
 
   /* ───── Cards, rows, lists ───── */
-  const card = (p, live) => `<button class="card" data-id="${p.id}"><div class="win">${Art.scene(p.cat, 'c' + p.id)}</div><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><span class="tag">${CATS[p.cat].label}</span><span class="tag${live ? ' live' : ''}">${esc(p.tag)}</span></button>`;
+  const card = (p, live) => `<button class="card" data-id="${p.id}"><div class="win"><div class="card-scene" aria-hidden="true">${Art.scene(p.cat, 'c' + p.id)}</div><span class="card-atmosphere" aria-hidden="true"></span></div><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><span class="tag">${CATS[p.cat].label}</span><span class="tag${live ? ' live' : ''}">${esc(p.tag)}</span></button>`;
   const row = (p) => `<button class="row" data-id="${p.id}"><span class="th">${Art.scene(p.cat, 'r' + p.id)}</span><span><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><div class="meta">${CATS[p.cat].label} · ${esc(p.price)}</div></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
   const KIND = { restaurant: 'Restaurant', cafe: 'Café', fast_food: 'Quick bite', bar: 'Bar', bakery: 'Bakery', confectionery: 'Sweets', hotel: 'Hotel', guest_house: 'Guest house', hostel: 'Hostel', apartment: 'Apartment', museum: 'Museum', gallery: 'Gallery', attraction: 'Attraction', castle: 'Fort', monument: 'Monument', viewpoint: 'Viewpoint', park: 'Park', garden: 'Garden', marketplace: 'Market', artwork: 'Artwork', place_of_worship: 'Temple or shrine', ruins: 'Ruins', city_gate: 'City gate', jewelry: 'Jewellery', gift: 'Gifts' };
   let X = [], xshown = 30, q = '';
