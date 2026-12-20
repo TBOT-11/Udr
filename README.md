@@ -17,3 +17,9 @@ Mobile-first Udaipur guide. Static site in `public/`, one small Worker (`worker.
 - WhatsApp: set `CONFIG.WA_NUMBER` in `public/data.js`.
 - Pins whose last field is `1` were checked against OpenStreetMap; `0` are approximate and say so in the app.
 - Read the counts: Cloudflare dashboard > Analytics Engine, SQL `SELECT blob1 AS kind, blob2 AS place, SUM(_sample_interval) n FROM dwaar_hits GROUP BY 1,2 ORDER BY n DESC`.
+
+## Deploying
+
+The Worker serves `public/*` straight from this repo (`raw.githubusercontent.com`, cached at the edge for about 2 minutes), so **`git push` to `main` is the deploy** for the page, styles, scripts and `public/directory.json`. The copy bundled with the Worker is only a fallback. Changes to `worker.js` or `wrangler.toml` still need a Worker deploy (the GitHub Action, or `npx wrangler deploy`).
+
+`public/directory.json` holds the OpenStreetMap listings (ODbL, © OpenStreetMap contributors). Rebuild it with `node scripts/make-directory.mjs` after refreshing `data/osm_places.json`.
