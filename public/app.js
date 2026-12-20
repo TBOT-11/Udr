@@ -26,7 +26,7 @@
   if (seen || reduce) portal.classList.add('gone');
   else {
     const flower = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-12C4-8 8-8 12 0C8 8 4 8 0 12C-4 8-8 8-12 0C-8-8-4-8 0-12Z" fill="#173e6d" stroke="#d5a65d" stroke-width="1.5"/><circle r="3" fill="#b72d32" stroke="#f4dca8"/></g>`;
-    const layer = (i) => `<div class="portal-arch" style="--depth:${i}"><svg viewBox="0 0 400 600" aria-hidden="true">
+    const layer = (i) => `<div class="portal-arch" style="--depth:${i};--scale:${1 - i * .085}"><svg viewBox="0 0 400 600" aria-hidden="true">
       <defs><linearGradient id="marble${i}" x2="1" y2="1"><stop stop-color="#fff8e9"/><stop offset=".5" stop-color="#d7c4a4"/><stop offset="1" stop-color="#fff0d3"/></linearGradient></defs>
       <path d="M25 600V220Q25 34 200 18Q375 34 375 220V600" fill="none" stroke="#9c6d37" stroke-width="34"/>
       <path d="M25 600V220Q25 34 200 18Q375 34 375 220V600" fill="none" stroke="url(#marble${i})" stroke-width="29"/>
