@@ -1,0 +1,64 @@
+/* Café listing form. Uses the Dwaar tokens from app.css. */
+.listpage{padding-bottom:calc(40px + var(--safe-b))}
+.lf{padding:0 20px}
+.lf-top{display:flex;align-items:center;gap:12px;padding:calc(22px + var(--safe-t)) 0 8px}
+.lf-top .logo{line-height:0}.lf-top .logo svg{height:38px;width:auto}
+.lf-top h1{font-size:30px;line-height:1;display:flex;align-items:baseline;gap:8px}
+.lf-top h1 .deva{font:400 14px var(--deva);color:var(--gold)}
+.lf-top p{font-size:11px;color:var(--mute);margin-top:5px;letter-spacing:.05em}
+.lf-hero{padding:34px 0 8px}
+.lf-hero h2{font-size:38px;line-height:1.04;margin-bottom:12px}
+.lf-hero p{color:var(--sand);font-size:15.5px}
+.lf-small{font-size:12.5px;color:var(--mute);margin-top:10px;line-height:1.5}
+.lf-small.center{text-align:center;margin-top:14px}
+fieldset{border:0;margin:34px 0 0;padding:0;min-width:0}
+legend{display:flex;align-items:center;gap:12px;font:500 26px var(--serif);padding:0;margin-bottom:16px;width:100%;color:var(--ivory)}
+legend span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--goldline);font:500 14px var(--sans);color:var(--gold-hi)}
+.f{display:block;margin-bottom:18px}
+.f>span{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:600;color:var(--ivory);margin-bottom:7px}
+.f>span i{font-style:normal;font-weight:500;font-size:11px;color:var(--gold)}
+.f>span small{font-weight:400;font-size:12px;color:var(--mute)}
+.f small{display:block;font-size:12px;color:var(--mute);margin-top:6px;line-height:1.45}
+.f>span .cnt{font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}
+.f input:not([type=radio]):not([type=checkbox]),.f select,.f textarea{width:100%;min-height:50px;padding:13px 15px;border-radius:14px;border:1px solid rgba(224,210,177,.2);background:var(--ink1);color:var(--ivory);font:inherit;font-size:16px;transition:border-color .25s,box-shadow .25s;-webkit-appearance:none;appearance:none}
+.f textarea{resize:vertical;line-height:1.5}
+.f select{background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px;background-repeat:no-repeat;padding-right:38px}
+.f input::placeholder,.f textarea::placeholder{color:#7f7968}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:rgba(207,177,111,.7);box-shadow:0 0 0 3px rgba(207,177,111,.1)}
+.f .bad{border-color:#c4624c!important}
+.lf-hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.lf-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--goldline);color:var(--gold-hi);font:500 14px var(--sans);cursor:pointer;background:transparent;transition:background .25s}
+.lf-ghost:hover{background:rgba(207,177,111,.1)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:8px 4px;border-radius:12px;border:1px solid rgba(224,210,177,.2);background:var(--ink1);cursor:pointer;text-align:center;transition:border-color .2s,background .2s}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg b{font:600 15px var(--sans);color:var(--ivory)}.seg em{font-style:normal;font-size:10.5px;color:var(--mute);line-height:1.2}
+.seg label:has(input:checked){border-color:rgba(207,177,111,.7);background:rgba(190,157,91,.14)}
+.seg label:has(input:focus-visible){outline:1.5px solid var(--gold-hi);outline-offset:2px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{position:relative;display:inline-flex;align-items:center;min-height:42px;padding:0 15px;border-radius:999px;border:1px solid rgba(224,210,177,.2);background:rgba(240,232,211,.035);font-size:13.5px;color:#b3ab98;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.chk input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chk label:has(input:checked){color:var(--ivory);border-color:rgba(207,177,111,.7);background:rgba(190,157,91,.16)}
+.chk label:has(input:focus-visible){outline:1.5px solid var(--gold-hi);outline-offset:2px}
+.ph{margin-bottom:18px;padding:16px;border-radius:16px;border:1px solid var(--line2);background:var(--ink1)}
+.ph-h{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.ph-h b{font-size:14px;font-weight:600}.ph-h b i{font-style:normal;font-weight:500;font-size:11px;color:var(--gold);margin-left:6px}
+.ph-h small{font-size:12px;color:var(--mute)}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.thumbs:empty{display:none}
+.thumbs figure{position:relative;margin:0;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line2)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs button{position:absolute;right:4px;top:4px;width:30px;height:30px;border-radius:50%;background:rgba(13,17,14,.85);color:#EFE7D6;font-size:18px;line-height:1;display:grid;place-items:center}
+.agree{display:flex;gap:12px;align-items:flex-start;padding:14px 4px;font-size:13.5px;color:var(--sand);line-height:1.5;cursor:pointer}
+.agree input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#c4a66a}
+.agree i{font-style:normal;font-size:11px;color:var(--gold)}
+.lf-ts{margin:22px 0 4px;min-height:65px;display:flex;justify-content:center}
+.lf-error{margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(196,98,76,.14);border:1px solid rgba(196,98,76,.5);color:#f0cfc4;font-size:14px}
+.lf-submit{margin-top:10px;min-height:54px;font-size:16px;border-radius:14px;cursor:pointer}
+.lf-submit[disabled]{opacity:.6;cursor:progress}
+.lf-done{text-align:center;padding:70px 6px 40px}
+.lf-done .tick{width:64px;height:64px;margin:0 auto 22px;border-radius:50%;border:1px solid var(--goldline);display:grid;place-items:center;font-size:28px;color:var(--gold-hi)}
+.lf-done h2{font-size:38px;margin-bottom:12px}.lf-done p{color:var(--sand)}
+.lf-done b{color:var(--gold-hi);letter-spacing:.08em}
+@media (min-width:760px){.lf{max-width:620px}}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>List your café on Dwaar · Udaipur</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Free listing for Udaipur cafés and restaurants on Dwaar, the guide to the city of lakes. Takes about five minutes.">
+<meta name="theme-color" content="#111713">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Figtree:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/list.css">
+</head>
+<body class="listpage">
+<main class="wrap lf">
+  <header class="lf-top">
+    <span class="logo" id="logo"></span>
+    <div><h1><span class="goldtext">Dwaar</span><span class="deva">द्वार</span></h1><p>Udaipur, through the arch</p></div>
+  </header>
+
+  <section class="lf-hero">
+    <h2>List your café on Dwaar</h2>
+    <p>Free. Takes about five minutes. Visitors planning their Udaipur trip find your café on our map and message you on WhatsApp.</p>
+    <p class="lf-small">We check every listing before it appears. Nothing goes live until we have looked at it.</p>
+  </section>
+
+  <form id="lf" novalidate autocomplete="on">
+    <input type="hidden" name="ft" id="ft">
+    <div class="lf-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <fieldset>
+      <legend><span>1</span>About you</legend>
+      <label class="f"><span>Café name <i>required</i></span><input name="cafe_name" required maxlength="80" autocomplete="organization"></label>
+      <label class="f"><span>Owner or contact person <i>required</i></span><input name="contact_name" required maxlength="80" autocomplete="name"></label>
+      <label class="f"><span>WhatsApp number <i>required</i></span><input name="whatsapp" required type="tel" inputmode="tel" maxlength="24" placeholder="98765 43210" autocomplete="tel"><small>Visitors will message this number. Include +91 if you like.</small></label>
+      <label class="f"><span>Email</span><input name="email" type="email" inputmode="email" maxlength="160" autocomplete="email"></label>
+      <label class="f"><span>Instagram</span><input name="instagram" maxlength="120" placeholder="@yourcafe" autocapitalize="none" autocorrect="off"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend><span>2</span>Where you are</legend>
+      <label class="f"><span>Area</span>
+        <select name="area">
+          <option value="">Choose the nearest area</option>
+          <option>Lake Pichola and the Old City</option><option>Gangaur Ghat / Lal Ghat</option><option>Hanuman Ghat / Jagdish Chowk</option>
+          <option>Fateh Sagar</option><option>Chetak Circle</option><option>Hiran Magri</option><option>Sukhadia Circle</option>
+          <option>Saheliyon Ki Bari</option><option>Badi Lake</option><option>Shobhagpura</option><option>Other</option>
+        </select></label>
+      <label class="f"><span>Full address <i>required</i></span><textarea name="address" required rows="3" maxlength="240" autocomplete="street-address"></textarea></label>
+      <label class="f"><span>Map location</span><input name="map_link" type="url" inputmode="url" maxlength="300" placeholder="Paste a Google Maps link"><small>Open your café in Google Maps, tap Share, copy the link and paste it here.</small></label>
+      <input type="hidden" name="lat" id="lat"><input type="hidden" name="lng" id="lng">
+      <button type="button" class="lf-ghost" id="locate">Use my current location</button>
+      <p class="lf-small" id="locmsg" role="status"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend><span>3</span>What you offer</legend>
+      <label class="f"><span>Opening hours</span><input name="hours" maxlength="200" placeholder="Every day 8 am to 11 pm"></label>
+      <div class="f"><span>Price range <small>for one person, roughly</small></span>
+        <div class="seg" role="radiogroup" aria-label="Price range">
+          <label><input type="radio" name="price_range" value="₹"><b>₹</b><em>under 300</em></label>
+          <label><input type="radio" name="price_range" value="₹₹"><b>₹₹</b><em>300 to 600</em></label>
+          <label><input type="radio" name="price_range" value="₹₹₹"><b>₹₹₹</b><em>600 to 1,200</em></label>
+          <label><input type="radio" name="price_range" value="₹₹₹₹"><b>₹₹₹₹</b><em>over 1,200</em></label>
+        </div></div>
+      <div class="f"><span>Food</span>
+        <div class="seg three" role="radiogroup" aria-label="Food type">
+          <label><input type="radio" name="diet" value="veg"><b>Pure veg</b></label>
+          <label><input type="radio" name="diet" value="nonveg"><b>Non-veg</b></label>
+          <label><input type="radio" name="diet" value="both"><b>Both</b></label>
+        </div></div>
+      <label class="f"><span>Signature dishes and drinks</span><textarea name="signature" rows="2" maxlength="300" placeholder="Laal maas, rose lassi, wood-fired pizza"></textarea></label>
+      <label class="f"><span>Short description <em class="cnt" id="dcnt">0 / 500</em></span><textarea name="description" id="desc" rows="4" maxlength="500" placeholder="In a few lines, what should a visitor know?"></textarea></label>
+      <div class="f"><span>Amenities</span>
+        <div class="chk" id="amen"></div></div>
+      <label class="f"><span>An offer for Dwaar visitors</span><input name="offer" maxlength="200" placeholder="Free dessert with any main, show this screen"><small>Optional. It can appear in our Offers section.</small></label>
+    </fieldset>
+
+    <fieldset>
+      <legend><span>4</span>Photos</legend>
+      <p class="lf-small">JPG, PNG or WebP. We shrink them for you before sending.</p>
+      <div class="ph" data-kind="cover"><div class="ph-h"><b>Cover photo <i>required</i></b><small>The photo that represents your café</small></div><div class="thumbs" id="t-cover"></div><label class="lf-ghost add" id="a-cover"><input type="file" accept="image/*" id="i-cover" hidden>Choose photo</label></div>
+      <div class="ph" data-kind="menu"><div class="ph-h"><b>Menu photos</b><small>Up to 3, so people can see prices</small></div><div class="thumbs" id="t-menu"></div><label class="lf-ghost add" id="a-menu"><input type="file" accept="image/*" id="i-menu" multiple hidden>Add menu photos</label></div>
+      <div class="ph" data-kind="gallery"><div class="ph-h"><b>Gallery</b><small>Up to 5: food, seating, the view</small></div><div class="thumbs" id="t-gallery"></div><label class="lf-ghost add" id="a-gallery"><input type="file" accept="image/*" id="i-gallery" multiple hidden>Add gallery photos</label></div>
+      <label class="agree"><input type="checkbox" name="rights" id="rights" required><span>I own these photos, or have the right to share them, and I allow Dwaar to show them on its website and social pages. <i>required</i></span></label>
+    </fieldset>
+
+    <div id="ts" class="lf-ts"></div>
+    <p class="lf-error" id="err" role="alert" hidden></p>
+    <button type="submit" class="btn p lf-submit" id="go">Send my listing</button>
+    <p class="lf-small center">We use these details only to list and contact your café. We do not share your phone number or email.</p>
+  </form>
+
+  <section id="done" class="lf-done" hidden>
+    <div class="tick" aria-hidden="true">✓</div>
+    <h2>Thank you</h2>
+    <p>We have your listing. We check each one by hand, usually within a few days, and we will message you on WhatsApp when it is live.</p>
+    <p class="lf-small">Your reference: <b id="ref"></b></p>
+  </section>
+</main>
+<script src="/art.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="/list.js"></script>
+</body>
+</html>
