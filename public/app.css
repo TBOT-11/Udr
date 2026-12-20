@@ -502,3 +502,195 @@ nav.bar .surprise:hover{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){
   .card,.offer,.now,.mapwin,.sechead{animation:none!important}
 }
+
+
+/* ── Studio art direction: editorial composition, stronger spatial cadence ── */
+.wrap{max-width:640px}
+header.top{
+  position:relative;
+  padding-top:calc(28px + var(--safe-t));
+  padding-bottom:18px;
+  border-bottom:1px solid rgba(220,202,162,.12);
+}
+header.top::after{
+  content:"A FIELD GUIDE TO THE CITY OF LAKES";
+  position:absolute;left:22px;bottom:5px;
+  color:rgba(214,198,161,.54);
+  font:600 8px/1 var(--sans);
+  letter-spacing:.19em;
+}
+header.top h1{font-size:clamp(34px,8vw,42px);line-height:.9}
+header.top h1 .goldtext{
+  background:linear-gradient(110deg,#f2e4c2 0%,#c7a568 58%,#8f7549 100%);
+  -webkit-background-clip:text;background-clip:text;
+}
+header.top p{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#c2b69b}
+.when{padding:7px 0 2px 12px;border-left:1px solid rgba(207,177,111,.28)}
+.when b{font-size:17px;letter-spacing:-.02em}
+.chips{padding-top:18px;padding-bottom:19px}
+.mapframe{margin-left:16px;margin-right:16px}
+.mapwin{
+  height:min(65vh,610px);
+  min-height:410px;
+  border-radius:26px;
+  border-color:rgba(221,199,150,.5);
+  box-shadow:0 30px 70px -38px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.035);
+}
+.maphint{
+  margin:13px 22px 0;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  text-transform:uppercase;font-size:9px;letter-spacing:.14em;color:#b0a58e;
+}
+.maphint::before,.maphint::after{
+  content:"";width:22px;height:1px;background:rgba(207,177,111,.34)
+}
+section{padding-top:64px}
+.sechead{margin-bottom:22px}
+.sechead h2{font-size:clamp(34px,8vw,40px);line-height:.94;letter-spacing:-.035em}
+.sechead .deva{font-size:11px;letter-spacing:.13em}
+.sechead small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#c1b18e}
+.card{width:230px}
+.card .win{border-radius:118px 118px 14px 14px;outline-offset:5px}
+.card h3{font-size:26px;letter-spacing:-.02em}
+.card p{font-size:12.5px;line-height:1.55}
+.now{border-radius:22px}
+.now .body{padding:27px 24px 22px}
+.now h3{font-size:35px;letter-spacing:-.025em}
+.offers{grid-template-columns:1fr 1fr;align-items:stretch}
+.offer{min-height:132px;align-items:flex-start;flex-direction:column;justify-content:space-between;gap:14px;padding:18px}
+.offer b{font-size:38px}
+.offer div{font-size:14px}
+.offer span{font-size:11.5px}
+.dsearch{margin-bottom:10px}
+.dsearch input{height:54px;border-radius:15px;padding-left:18px}
+.row{padding:19px 0}
+.row .th{width:58px;height:68px}
+.row h3{font-size:22px}
+.plan-us{margin-top:58px;padding:34px 26px;border-radius:22px}
+.plan-us h2{font-size:36px}
+.plan-us p{max-width:390px;margin:11px auto 20px;line-height:1.6}
+.foot{padding-top:32px;padding-bottom:24px;letter-spacing:.015em}
+nav.bar{max-width:560px}
+@media(max-width:420px){
+  .wrap{max-width:100%}
+  header.top{padding-left:18px;padding-right:18px}
+  header.top::after{left:18px;font-size:7px;letter-spacing:.15em}
+  .chips{padding-top:17px}
+  .mapframe{margin-left:12px;margin-right:12px}
+  .mapwin{height:59vh;min-height:360px;border-radius:21px}
+  section{padding-top:54px}
+  .offers{gap:9px;padding:0 16px}
+  .offer{min-height:122px;padding:15px;border-radius:15px}
+  .offer b{font-size:34px}
+  .offer div{font-size:13px}
+  .sechead{padding-left:18px;padding-right:18px}
+  .now{margin-left:16px;margin-right:16px}
+  .dsearch{padding-left:18px;padding-right:18px}
+  .list{padding-left:18px;padding-right:18px}
+}
+@media(min-width:760px){
+  .wrap{max-width:680px}
+  .mapframe{margin-left:20px;margin-right:20px}
+  .mapwin{height:min(68vh,650px)}
+}
+
+
+/* ── Cinematic card loops: layered depth and slow ambient motion ── */
+.card .win{
+  perspective:900px;
+  transform-style:preserve-3d;
+  isolation:isolate;
+  background:#17231d;
+  box-shadow:0 24px 42px -24px rgba(0,0,0,.82), inset 0 0 0 1px rgba(240,220,174,.12);
+}
+.card-scene{
+  position:absolute;inset:-2%;
+  transform:translateZ(0) scale(1.035);
+  transform-style:preserve-3d;
+  animation:dwaar-scene-drift 18s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.card-scene svg{
+  width:100%;height:100%;display:block;
+  filter:saturate(.82) contrast(1.04) brightness(.9);
+  transform:translateZ(12px) scale(1.02);
+  animation:dwaar-scene-breathe 13s ease-in-out infinite alternate;
+}
+.card-atmosphere{
+  position:absolute;inset:-25%;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 72% 22%,rgba(255,224,164,.24),transparent 28%),
+    radial-gradient(ellipse at 18% 76%,rgba(112,165,145,.16),transparent 34%),
+    linear-gradient(118deg,transparent 28%,rgba(255,245,219,.13) 48%,transparent 65%);
+  mix-blend-mode:screen;
+  transform:translate3d(-8%,2%,22px) rotate(-5deg);
+  animation:dwaar-atmosphere 16s ease-in-out infinite alternate;
+}
+.card .win::before{
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,13,10,.02),transparent 45%,rgba(7,12,9,.2));
+  box-shadow:inset 0 0 32px rgba(5,10,7,.22);
+}
+.card .win::after{
+  content:"";position:absolute;inset:-40% -65%;z-index:4;pointer-events:none;
+  background:linear-gradient(112deg,transparent 42%,rgba(255,242,207,.17) 49%,transparent 56%);
+  transform:translate3d(-32%,0,30px) rotate(8deg);
+  animation:dwaar-card-glint 11s ease-in-out infinite;
+}
+@keyframes dwaar-scene-drift{
+  0%{transform:translate3d(-.6%,.4%,0) rotateX(0deg) rotateY(-1.2deg) scale(1.035)}
+  100%{transform:translate3d(.6%,-.5%,12px) rotateX(1.4deg) rotateY(1.2deg) scale(1.075)}
+}
+@keyframes dwaar-scene-breathe{
+  0%{transform:translateZ(12px) scale(1.02);filter:saturate(.78) contrast(1.02) brightness(.88)}
+  100%{transform:translateZ(20px) scale(1.055);filter:saturate(.92) contrast(1.06) brightness(.98)}
+}
+@keyframes dwaar-atmosphere{
+  0%{transform:translate3d(-8%,2%,22px) rotate(-5deg);opacity:.52}
+  100%{transform:translate3d(8%,-2%,30px) rotate(5deg);opacity:.9}
+}
+@keyframes dwaar-card-glint{
+  0%,18%{transform:translate3d(-36%,0,30px) rotate(8deg);opacity:0}
+  32%{opacity:1}
+  58%,100%{transform:translate3d(36%,0,30px) rotate(8deg);opacity:0}
+}
+.card:hover .card-scene{animation-duration:9s}
+.card:hover .card-atmosphere{animation-duration:9s}
+@media(prefers-reduced-motion:reduce){
+  .card-scene,.card-scene svg,.card-atmosphere,.card .win::after{animation:none!important;transform:none!important}
+}
+
+
+/* Seven-door marble passage: paired carved leaves swing outward before the camera rushes through. */
+.pl{transform-style:preserve-3d;isolation:isolate}
+.pl::before,.pl::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 30% 26%,rgba(255,255,255,.9),transparent 42%),
+    repeating-linear-gradient(162deg,transparent 0 17px,rgba(117,103,78,.075) 18px 19px,transparent 20px 37px),
+    linear-gradient(110deg,#b9b09d 0%,#f4f0e7 18%,#d7d0c1 43%,#f9f6ef 62%,#aaa18f 100%);
+  box-shadow:inset 0 0 0 1px rgba(112,91,54,.6),inset 0 0 22px rgba(75,62,40,.2);
+  backface-visibility:hidden;
+  animation-duration:1.15s;animation-timing-function:cubic-bezier(.18,.72,.22,1);animation-fill-mode:forwards;
+  animation-delay:calc(.55s + var(--z)*.34s);
+}
+.pl::before{
+  clip-path:polygon(0 100%,0 31%,5% 19%,14% 9%,28% 3%,50% 0,50% 100%);
+  transform-origin:left center;animation-name:doorLeft;
+}
+.pl::after{
+  clip-path:polygon(50% 100%,50% 0,72% 3%,86% 9%,95% 19%,100% 31%,100% 100%);
+  transform-origin:right center;animation-name:doorRight;
+}
+.pl:nth-child(odd)::before,.pl:nth-child(odd)::after{animation-delay:calc(.42s + var(--z)*.31s)}
+@keyframes doorLeft{0%,12%{transform:rotateY(0deg);opacity:1}100%{transform:rotateY(-76deg);opacity:.12}}
+@keyframes doorRight{0%,12%{transform:rotateY(0deg);opacity:1}100%{transform:rotateY(76deg);opacity:.12}}
+.stage{animation-duration:5.2s;animation-delay:2.1s;animation-timing-function:cubic-bezier(.72,0,.96,.35)}
+#portal .pwrap{width:min(82vw,370px);filter:drop-shadow(0 12px 34px rgba(0,0,0,.5))}
+#portal .pbrand{z-index:4}
+#portal .pglow{animation-duration:2.4s}
+@media (prefers-reduced-motion:reduce){
+  .pl::before,.pl::after{animation:none;opacity:0}
+  .stage{animation:none}
+  .rays,.pglow{animation:none}
+}
