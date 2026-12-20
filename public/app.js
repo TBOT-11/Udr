@@ -19,9 +19,30 @@
   /* logo + favicon */
   $('#logo').innerHTML = Art.logo({ size: 44 });
 
-  /* ───── Portal entrance removed ───── */
+  /* ───── Six-arch Mewar marble entrance ───── */
   const portal = $('#portal');
-  if (portal) portal.classList.add('gone');
+  const seen = (() => { try { return sessionStorage.getItem('dwaar-in') === '1'; } catch { return false; } })();
+  const enter = () => { portal.classList.add('gone'); try { sessionStorage.setItem('dwaar-in','1'); } catch {} };
+  if (seen || reduce) portal.classList.add('gone');
+  else {
+    const flower = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-12C4-8 8-8 12 0C8 8 4 8 0 12C-4 8-8 8-12 0C-8-8-4-8 0-12Z" fill="#173e6d" stroke="#d5a65d" stroke-width="1.5"/><circle r="3" fill="#b72d32" stroke="#f4dca8"/></g>`;
+    const layer = (i) => `<div class="portal-arch" style="--depth:${i}"><svg viewBox="0 0 400 600" aria-hidden="true">
+      <defs><linearGradient id="marble${i}" x2="1" y2="1"><stop stop-color="#fff8e9"/><stop offset=".5" stop-color="#d7c4a4"/><stop offset="1" stop-color="#fff0d3"/></linearGradient></defs>
+      <path d="M25 600V220Q25 34 200 18Q375 34 375 220V600" fill="none" stroke="#9c6d37" stroke-width="34"/>
+      <path d="M25 600V220Q25 34 200 18Q375 34 375 220V600" fill="none" stroke="url(#marble${i})" stroke-width="29"/>
+      <path d="M43 600V224Q43 55 200 38Q357 55 357 224V600" fill="none" stroke="#bd8c4a" stroke-width="3"/>
+      <path d="M55 600V230Q55 72 200 55Q345 72 345 230V600" fill="none" stroke="#173e6d" stroke-width="2"/>
+      <g>${Array.from({length:8},(_,k)=>flower(43,250+k*43,.7)+flower(357,250+k*43,.7)).join('')}${flower(200,82,.9)}${flower(200,570,.9)}</g>
+      <g fill="none" stroke="#c28d45" stroke-width="3"><path d="M12 600V220Q12 20 200 3Q388 20 388 220V600"/><path d="M70 600V238Q70 105 200 88Q330 105 330 238V600"/></g>
+      <g fill="#f2dfbd" stroke="#a7773e" stroke-width="2"><path d="M0 570h55v30H0zM345 570h55v30h-55z"/><path d="M0 205h55v18H0zM345 205h55v18h-55z"/></g>
+    </svg></div>`;
+    $('#stage').innerHTML = `${Array.from({length:6},(_,i)=>layer(i)).join('')}
+      <div class="portal-front"><div class="portal-leaf left"><b>द्वार</b><span>❋</span><em>♛</em><small>✿</small></div><div class="portal-leaf right"><b>द्वार</b><span>❋</span><em>♛</em><small>✿</small></div></div>`;
+    portal.classList.remove('gone');
+    setTimeout(enter, 10500);
+  }
+  $('#enter').onclick = enter;
+  $('#skip').onclick = enter;
 
   /* ───── Content: Neon via the Worker (edge cached). Falls back to data.js if it is slow or down. ───── */
   const DATA = { places: PLACES, news: NEWS, offers: OFFERS, events: EVENTS };
