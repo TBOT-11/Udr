@@ -19,23 +19,9 @@
   /* logo + favicon */
   $('#logo').innerHTML = Art.logo({ size: 44 });
 
-  /* ───── Portal ───── */
+  /* ───── Portal entrance removed ───── */
   const portal = $('#portal');
-  const seen = (() => { try { return sessionStorage.getItem('dwaar-in') === '1'; } catch { return false; } })();
-  let portalTimer;
-  const enter = () => {
-    clearTimeout(portalTimer);
-    portal.classList.add('gone');
-    try { sessionStorage.setItem('dwaar-in', '1'); } catch {}
-  };
-  if (seen) portal.classList.add('gone');
-  else {
-    $('#stage').innerHTML = Art.portalLayers();
-    if (reduce) portal.style.setProperty('--fly-delay', '0s');
-    portalTimer = setTimeout(enter, reduce ? 1500 : 9400);
-  }
-  $('#enter').onclick = enter;
-  $('#skip').onclick = enter;
+  if (portal) portal.classList.add('gone');
 
   /* ───── Content: Neon via the Worker (edge cached). Falls back to data.js if it is slow or down. ───── */
   const DATA = { places: PLACES, news: NEWS, offers: OFFERS, events: EVENTS };
