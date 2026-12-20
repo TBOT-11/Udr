@@ -87,15 +87,41 @@
   /* ───── Cards, rows, lists ───── */
   const card = (p, live) => `<button class="card" data-id="${p.id}"><div class="win">${Art.scene(p.cat, 'c' + p.id)}</div><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><span class="tag">${CATS[p.cat].label}</span><span class="tag${live ? ' live' : ''}">${esc(p.tag)}</span></button>`;
   const row = (p) => `<button class="row" data-id="${p.id}"><span class="th">${Art.scene(p.cat, 'r' + p.id)}</span><span><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><div class="meta">${CATS[p.cat].label.toUpperCase()} · ${esc(p.price)}</div></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>`;
+  const KIND = { restaurant: 'Restaurant', cafe: 'Café', fast_food: 'Quick bite', bar: 'Bar', bakery: 'Bakery', confectionery: 'Sweets', hotel: 'Hotel', guest_house: 'Guest house', hostel: 'Hostel', apartment: 'Apartment', museum: 'Museum', gallery: 'Gallery', attraction: 'Attraction', castle: 'Fort', monument: 'Monument', viewpoint: 'Viewpoint', park: 'Park', garden: 'Garden', marketplace: 'Market', artwork: 'Artwork', place_of_worship: 'Temple or shrine', ruins: 'Ruins', city_gate: 'City gate', jewelry: 'Jewellery', gift: 'Gifts' };
+  let X = [], xshown = 30, q = '';
+  const xrow = (d) => `<button class="row xr" data-x="${d.id}"><span><h3>${esc(d.name)}</h3><div class="meta">${CATS[d.cat].label.toUpperCase()} · ${esc(d.kind)}${d.hours ? ' · ' + esc(d.hours) : ''}</div></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  const hit = (s) => !q || s.toLowerCase().includes(q);
   function renderList() {
-    const f = visible();
-    $('#list').innerHTML = f.map(row).join('');
-    $('#count').textContent = f.length + ' places';
+    const f = visible().filter((p) => hit(p.name) || hit(p.tag));
+    const xf = X.filter((d) => (cat === 'all' || d.cat === cat) && (hit(d.name) || hit(d.kind)));
+    $('#list').innerHTML = f.map(row).join('') + xf.slice(0, xshown).map(xrow).join('') || '<p class="dnote">Nothing matches.</p>';
+    $('#count').textContent = (f.length + xf.length) + ' places';
+    $('#dmore').hidden = xf.length <= xshown;
   }
+  $('#dq').oninput = (e) => { q = e.target.value.trim().toLowerCase(); xshown = 30; renderList(); };
+  $('#dmore').onclick = () => { xshown += 40; renderList(); };
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; const d = X.find((x) => x.id === b.dataset.x); if (!d) return;
+    byId[d.id] = { id: d.id, name: d.name, cat: d.cat, lat: d.lat, lng: d.lng, tag: d.kind, price: 'Ask for price', ok: 1, extra: d, blurb: 'Listed on OpenStreetMap. Check hours and prices with the place before you go.' };
+    openSheet(d.id, true); });
+  function addDots() {
+    if (!map || !X.length || map.getSource('xp')) return;
+    map.addSource('xp', { type: 'geojson', data: { type: 'FeatureCollection', features: X.map((d) => ({ type: 'Feature', properties: { id: d.id, cat: d.cat }, geometry: { type: 'Point', coordinates: [d.lng, d.lat] } })) } });
+    const col = ['match', ['get', 'cat'], ...Object.entries(CATS).flatMap(([k, v]) => [k, v.color]), '#E7C468'];
+    map.addLayer({ id: 'xdots', type: 'circle', source: 'xp', minzoom: 13, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 2.5, 17, 6], 'circle-color': col, 'circle-opacity': 0.85, 'circle-stroke-color': '#070d09', 'circle-stroke-width': 1 } });
+    map.on('click', 'xdots', (e) => { const f = e.features[0]; if (!f) return; const d = X.find((x) => x.id === f.properties.id); if (d) { byId[d.id] = { id: d.id, name: d.name, cat: d.cat, lat: d.lat, lng: d.lng, tag: d.kind, price: 'Ask for price', ok: 1, extra: d, blurb: 'Listed on OpenStreetMap. Check hours and prices with the place before you go.' }; openSheet(d.id, true); } });
+    map.on('mouseenter', 'xdots', () => { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'xdots', () => { map.getCanvas().style.cursor = ''; });
+    applyFilter(false);
+  }
+  fetch('/directory.json').then((r) => r.json()).then((rows) => {
+    X = rows.map(([id, name, c, lat, lng, k, web, phone, hours]) => ({ id: 'd' + id, name, cat: c, lat, lng, kind: KIND[k] || 'Place', web, phone, hours }));
+    renderList(); addDots();
+  }).catch(() => {});
   $('#newrow').innerHTML = DATA.news.filter((id) => byId[id]).map((id) => card(byId[id], true)).join('');
   $('#offerlist').innerHTML = DATA.offers.map((o) => `<div class="offer"><b>${esc(o[0])}</b><div>${esc(o[1])}<span>${esc(o[2])}</span></div></div>`).join('');
   document.addEventListener('click', (e) => { const c = e.target.closest('[data-id].card,[data-id].row'); if (c) openSheet(c.dataset.id, true); });
   renderList();
+
 
   /* ───── Sheet (marble) ───── */
   const sheet = $('#sheet'), scrim = $('#scrim');
@@ -111,6 +137,7 @@
       <div class="scene">${Art.scene(p.cat, 's')}</div>
       <h2>${esc(p.name)}</h2><p class="blurb">${esc(p.blurb)}</p>
       <div class="tags"><span class="tag">${CATS[p.cat].label}</span><span class="tag live">${esc(p.tag)}</span><span class="tag">${esc(p.price)}</span></div>
+      ${p.extra ? `<div class="two">${p.extra.web ? `<a class="btn" target="_blank" rel="noopener" href="${esc(p.extra.web)}">Website</a>` : ''}${p.extra.phone ? `<a class="btn" href="tel:${esc(p.extra.phone.replace(/[^+\d]/g, ''))}">Call</a>` : ''}</div>` : ''}
       ${p.ok ? '' : '<p class="approx">Pin position is approximate until we confirm it on OpenStreetMap.</p>'}
       ${ask ? `<a class="btn wa" target="_blank" rel="noopener" href="${wa(`Hi! I found ${p.name} on Dwaar Udaipur. Can you share availability and price?`)}">Ask on WhatsApp</a>` : ''}
       <a class="btn p" target="_blank" rel="noopener" href="${dir}">Walking directions</a>
@@ -178,6 +205,7 @@
   function applyFilter(fit) {
     const f = new Set(visible().map((p) => p.id));
     markers.forEach((o, id) => { o.el.style.display = f.has(id) ? '' : 'none'; });
+    if (map && map.getLayer('xdots')) map.setFilter('xdots', cat === 'all' ? null : ['==', ['get', 'cat'], cat]);
     if (fit && map) {
       const list = visible();
       if (cat === 'all') return map.easeTo({ center: [73.6815, 24.5815], zoom: 14.1, pitch: 58, bearing: -20, duration: 1200 });
@@ -195,7 +223,7 @@
         attributionControl: false, dragRotate: true, cooperativeGestures: false
       });
       map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
-      map.on('load', () => { addMarkers(); applyFilter(false); });
+      map.on('load', () => { addMarkers(); addDots(); applyFilter(false); });
       map.on('rotate', () => { $('#compass svg').style.transform = `rotate(${-map.getBearing()}deg)`; });
       let tileFail = 0;
       map.on('error', (e) => {

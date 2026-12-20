@@ -80,6 +80,25 @@ async function media(request, env, ctx, url) {
   return res;
 }
 
+// Site files are read from GitHub (public/ on main) and cached at the edge, so `git push` is the deploy.
+// If GitHub is slow or down, the copy bundled with the Worker (ASSETS) is served instead.
+const RAW = 'https://raw.githubusercontent.com/TBOT-11/Udr/main/public';
+const FILES = { '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/app.css': 'app.css', '/art.js': 'art.js', '/data.js': 'data.js', '/directory.json': 'directory.json', '/favicon.svg': 'favicon.svg' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json; charset=utf-8', svg: 'image/svg+xml' };
+const SEC = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self)' };
+async function site(request, env, ctx, name) {
+  const ext = name.split('.').pop();
+  let body = null;
+  try {
+    const r = await fetch(`${RAW}/${name}`, { cf: { cacheTtl: 120, cacheEverything: true } });
+    if (r.ok) body = await r.arrayBuffer();
+  } catch (e) { console.error('github fetch failed', name, e); }
+  if (!body) return env.ASSETS.fetch(request);
+  const h = new Headers(SEC);
+  h.set('Content-Type', TYPES[ext]); h.set('Cache-Control', 'public, max-age=120, stale-while-revalidate=3600');
+  return new Response(request.method === 'HEAD' ? null : body, { headers: h });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -90,6 +109,7 @@ export default {
     if (p.startsWith('/media/')) return media(request, env, ctx, url);
     if (p === '/api/health') return json({ ok: true });
     if (p.startsWith('/api/')) return json({ ok: false, error: 'Not found.' }, 404);
+    if (FILES[p] && (request.method === 'GET' || request.method === 'HEAD')) return site(request, env, ctx, FILES[p]);
     return env.ASSETS.fetch(request);
   }
 };
