@@ -1,0 +1,20 @@
+{
+  "pack": "https://archive.org/details/drum-loop-9",
+  "licence": "Public Domain Mark 1.0 (as tagged by uploader)",
+  "sub_drop": {
+    "source_file": "4 Sub Drops/Sub Drops Short/Sub Drop Short 1 (C).wav",
+    "duration_s": 2.95
+  },
+  "click": {
+    "source_file": "4 Snaps/Snap 1.wav",
+    "duration_s": 0.234
+  },
+  "swish": {
+    "source_file": "11 Sweep Transitions/Sweep Transition 1.wav",
+    "duration_s": 1.4
+  },
+  "beat_loop": {
+    "source_file": "XLNT-Skrilla - Perc Loop 01 - House Groove - 124bpm.wav",
+    "duration_s": 7.742
+  }
+}
