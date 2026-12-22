@@ -36,7 +36,8 @@ def place(buf, frame, gain, wrap=True, duck=None):
 
 sfx_gain = {"sub_drop": 0.95, "swish": 0.55, "click": 0.9}
 sfx_duck = {"sub_drop": (0.9, -10), "swish": (0.45, -10), "click": (0.18, -10)}
-for name, frames in cues.items():
+VO_ONLY = os.environ.get('VO_ONLY') == '1'
+for name, frames in ([] if VO_ONLY else cues.items()):
     buf = load(name)
     for fr in frames: place(buf, fr, sfx_gain[name], duck=sfx_duck[name])
 
@@ -74,10 +75,10 @@ def smooth(e, ms_a, ms_r):
             cur = c * cur + (1 - c) * e[i]; out[i] = cur
     return out
 env = smooth(env, 8, 220)
-mix += music * env[:, None] * 0.55
+if not VO_ONLY: mix += music * env[:, None] * 0.55
 
 # ---- fades, limiter, write
-mix *= 0.62
+mix *= (1.0 if VO_ONLY else 0.62)
 peak = np.abs(mix).max()
 mix = np.tanh(mix * 0.9) / np.tanh(0.9) if peak > 1.6 else mix
 out = os.path.join(A, "mix.wav")
