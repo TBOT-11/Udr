@@ -1,0 +1,16 @@
+"""python3 scripts/finish.py <workdir>: average the shutter positions, add the sound, encode both versions and the cover."""
+import cv2, glob, os, subprocess, sys, numpy as np
+from concurrent.futures import ThreadPoolExecutor
+W = sys.argv[1]; F = W + '/final'; os.makedirs(F, exist_ok=True); os.makedirs('out', exist_ok=True)
+def one(f):
+    p = [f'{W}/base/f{f:07.3f}.jpeg'] + sorted(glob.glob(f'{W}/blur/f{f:03d}.*.jpeg'))
+    a = [cv2.imread(x).astype(np.float32) / 255 for x in p]
+    if len(a) > 1: a = [sum(x ** 2.2 for x in a) / len(a)]; a[0] = a[0] ** (1 / 2.2)
+    cv2.imwrite(f'{F}/{f:04d}.jpg', a[0] * 255, [cv2.IMWRITE_JPEG_QUALITY, 97]); return len(p)
+cv2.setNumThreads(1)
+with ThreadPoolExecutor(4) as ex: n = list(ex.map(one, range(570)))
+print('frames', len(n), 'blurred', sum(k > 1 for k in n))
+def enc(wav, out): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{F}/%04d.jpg', '-i', wav, '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-maxrate', '22M', '-bufsize', '30M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '320k', '-t', '19', '-movflags', '+faststart', out], check=True)
+enc('out/mix.wav', 'out/party-udaipur-reel.mp4')
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'out/party-udaipur-reel.mp4', '-i', 'out/mix_nomusic.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-t', '19', '-movflags', '+faststart', 'out/party-udaipur-reel-no-music.mp4'], check=True)
+subprocess.run(['cp', f'{F}/0236.jpg', 'out/cover.jpg'], check=True)
