@@ -347,7 +347,7 @@ const Hero = ({ f }) => {
       <div style={{ position: 'absolute', left: 0, right: 0, top: 1290, textAlign: 'center', opacity: pLine, fontFamily: F.ui, fontWeight: 600, fontSize: 36, color: C.white, letterSpacing: 2 }}>Parties · Events · Shop offers · Ticket on your phone</div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 1380, display: 'flex', justifyContent: 'center', opacity: pUrl, transform: `scale(${interpolate(pUrl, [0, 1], [0.6, 1])})` }}>
         <div style={{ padding: 3, background: `linear-gradient(90deg, ${C.pink}, ${C.lime})`, boxShadow: `0 0 ${50 + Math.sin(f / 9) * 18}px ${C.pink}99` }}>
-          <div style={{ padding: '28px 64px', background: C.bg, fontFamily: F.big, fontWeight: 900, fontSize: 64, letterSpacing: 6, color: C.white }}>LINK COMING SOON</div>
+          <div style={{ padding: '26px 48px', background: C.bg, fontFamily: F.big, fontWeight: 900, fontSize: 66, letterSpacing: 4, color: C.white, whiteSpace: 'nowrap' }}>FOLLOW FOR THE <span style={{ color: C.lime }}>BEST PARTIES</span></div>
         </div>
       </div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 1530, display: 'flex', justifyContent: 'center', opacity: pCta, transform: `translateY(${interpolate(pCta, [0, 1], [40, 0])}px)` }}>

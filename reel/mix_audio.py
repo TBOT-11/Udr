@@ -40,9 +40,16 @@ for name, frames in cues.items():
     buf = load(name)
     for fr in frames: place(buf, fr, sfx_gain[name], duck=sfx_duck[name])
 
-# ---- voice-over
-for name, fr in vo_lines.items():
-    b = load(name); place(b, fr, 1.0, wrap=False, duck=(len(b) / SR + 0.1, -6))
+# ---- voice-over: the owner records their own. Slots are fixed; with VO_DIR set we place + duck, without it the bed stays clean.
+VO_SLOTS = {"vo_hook": (14, 105), "vo_cards": (140, 300), "vo_phone": (384, 540), "vo_lock": (604, 700), "vo_brand": (706, 885)}
+vo_dir = os.environ.get("VO_DIR")
+if vo_dir:
+    for name, (a, b) in VO_SLOTS.items():
+        p = os.path.join(vo_dir, name + ".wav")
+        if not os.path.exists(p): continue
+        raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"])
+        buf = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).copy()
+        place(buf, a, 1.0, wrap=False, duck=(len(buf) / SR + 0.1, -6))
 
 # ---- music bed
 loop = load("beat_loop")
