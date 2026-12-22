@@ -1,7 +1,7 @@
 """python3 scripts/finish.py <workdir>: average the shutter positions, add the sound, encode both versions and the cover."""
 import cv2, glob, os, subprocess, sys, numpy as np
 from concurrent.futures import ThreadPoolExecutor
-W = sys.argv[1]; F = W + '/final'; os.makedirs(F, exist_ok=True); os.makedirs('out', exist_ok=True)
+W = sys.argv[1]; NAME = sys.argv[2] if len(sys.argv) > 2 else 'party-udaipur-reel'; COVER = int(sys.argv[3]) if len(sys.argv) > 3 else 236; MIX = sys.argv[4] if len(sys.argv) > 4 else 'mix'; F = W + '/final'; os.makedirs(F, exist_ok=True); os.makedirs('out', exist_ok=True)
 yy, xx = np.mgrid[0:1920, 0:1080].astype(np.float32)
 def between(a, b, out, dis):
     """Fill the gap between two shutter positions with flow-warped in-betweens, so the blur is a smear and not five ghosts."""
@@ -32,6 +32,6 @@ cv2.setNumThreads(1)
 with ThreadPoolExecutor(4) as ex: n = list(ex.map(one, range(570)))
 print('frames', len(n), 'blurred', sum(k > 1 for k in n))
 def enc(wav, out): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{F}/%04d.jpg', '-i', wav, '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-maxrate', '14M', '-bufsize', '20M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '320k', '-t', '19', '-movflags', '+faststart', out], check=True)
-enc('out/mix.wav', 'out/party-udaipur-reel.mp4')
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'out/party-udaipur-reel.mp4', '-i', 'out/mix_nomusic.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-t', '19', '-movflags', '+faststart', 'out/party-udaipur-reel-no-music.mp4'], check=True)
-subprocess.run(['cp', f'{F}/0236.jpg', 'out/cover.jpg'], check=True)
+enc(f'out/{MIX}.wav', f'out/{NAME}.mp4')
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'out/{NAME}.mp4', '-i', f'out/{MIX}_nomusic.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-t', '19', '-movflags', '+faststart', f'out/{NAME}-no-music.mp4'], check=True)
+subprocess.run(['cp', f'{F}/{COVER:04d}.jpg', 'out/cover.jpg' if COVER == 236 else f'out/{NAME}-cover.jpg'], check=True)

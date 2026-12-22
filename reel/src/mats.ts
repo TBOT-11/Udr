@@ -8,11 +8,11 @@ export const photoMat = (map: THREE.Texture, o: {map2?: THREE.Texture; crop?: nu
       map: {value: map}, map2: {value: o.map2 ?? map}, mixv: {value: 0}, pad2: {value: o.pad2 ?? 0},
       crop: {value: new THREE.Vector4(...((o.crop ?? [0, 0, 1, 1]) as [number, number, number, number]))},
       gain: {value: 1}, tint: {value: new THREE.Color(1, 1, 1)}, sat: {value: 1}, lift: {value: 1.5}, op: {value: 1},
-      glow: {value: new THREE.Color(0, 0, 0)}, con: {value: 1},
+      glow: {value: new THREE.Color(0, 0, 0)}, con: {value: 1}, feather: {value: new THREE.Vector3(0, 0, 0)}, // sides, top, bottom
     },
     vertexShader: `varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: `
-      varying vec2 vUv; uniform sampler2D map,map2; uniform vec4 crop; uniform float gain,sat,lift,op,mixv,con,pad2; uniform vec3 tint,glow;
+      varying vec2 vUv; uniform sampler2D map,map2; uniform vec4 crop; uniform float gain,sat,lift,op,mixv,con,pad2; uniform vec3 tint,glow,feather;
       void main(){
         vec2 u=mix(crop.xy,crop.zw,vUv);
         vec4 c=texture2D(map,u);
@@ -21,7 +21,8 @@ export const photoMat = (map: THREE.Texture, o: {map2?: THREE.Texture; crop?: nu
         vec3 k=mix(vec3(l),c.rgb,sat); k=pow(max(k,0.),vec3(con));
         k*=1.+lift*smoothstep(.45,1.,l);
         k=k*tint*gain+glow*(.12+l)*1.6;
-        gl_FragColor=vec4(k,c.a*op);
+        float fe=1.; if(feather.x>0.) fe*=smoothstep(0.,feather.x,min(vUv.x,1.-vUv.x)); if(feather.y>0.) fe*=smoothstep(0.,feather.y,1.-vUv.y); if(feather.z>0.) fe*=smoothstep(0.,feather.z,vUv.y);
+        gl_FragColor=vec4(k,c.a*op*fe);
       }`,
   });
 

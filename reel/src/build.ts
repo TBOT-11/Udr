@@ -49,7 +49,7 @@ export const word = (font: Font, text: string, size: number, depth: number, mat:
 };
 
 /** Rajasthani multifoil (cusped) arch outline. */
-const archPath = (w: number, spring: number, bottom: number, cusps = 7) => {
+export const archPath = (w: number, spring: number, bottom: number, cusps = 7) => {
   const pts: THREE.Vector2[] = [new THREE.Vector2(-w / 2, bottom), new THREE.Vector2(w / 2, bottom), new THREE.Vector2(w / 2, spring)];
   const R = w / 2, rise = w * 0.66;
   const outer = (a: number) => new THREE.Vector2(Math.cos(a) * R, spring + Math.sin(a) * rise * (1 + 0.16 * Math.pow(Math.sin(a), 14)));

@@ -1,3 +1,5 @@
 node_modules
 out/*.wav
 .reanimate
+public/shil/
+__pycache__
