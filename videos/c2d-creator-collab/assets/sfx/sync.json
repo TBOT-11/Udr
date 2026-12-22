@@ -1,0 +1,154 @@
+[
+{
+"id": "appear-flip-quick",
+"sync": 0.155
+},
+{
+"id": "bass-rumble-medium",
+"sync": 0.017
+},
+{
+"id": "bass-sub-drop-short",
+"sync": 0.021
+},
+{
+"id": "boom-drop-medium",
+"sync": 0.052
+},
+{
+"id": "boom-hit-medium",
+"sync": 0.038
+},
+{
+"id": "boom-hit-strong",
+"sync": 0.047
+},
+{
+"id": "cinematic-metal-big",
+"sync": 0.03
+},
+{
+"id": "click-button-firm",
+"sync": 0.009
+},
+{
+"id": "click-latch-firm",
+"sync": 0.021
+},
+{
+"id": "click-latch-medium",
+"sync": 0.021
+},
+{
+"id": "impact-deep-firm",
+"sync": 0.01
+},
+{
+"id": "impact-deep-hard",
+"sync": 0.01
+},
+{
+"id": "impact-heavy-hard",
+"sync": 0.01
+},
+{
+"id": "impact-medium-hard",
+"sync": 0.01
+},
+{
+"id": "move-zoom-in",
+"sync": 0.489
+},
+{
+"id": "notification-message-out-clear",
+"sync": 0.052
+},
+{
+"id": "pop-large-in",
+"sync": 0.011
+},
+{
+"id": "pop-medium-bubble",
+"sync": 0.011
+},
+{
+"id": "pop-medium-in",
+"sync": 0.011
+},
+{
+"id": "pop-small-bubble",
+"sync": 0.01
+},
+{
+"id": "pop-small-in",
+"sync": 0.01
+},
+{
+"id": "reverse-whoosh-medium-soft",
+"sync": 0.679
+},
+{
+"id": "reverse-whoosh-medium-strong",
+"sync": 0.682
+},
+{
+"id": "reverse-whoosh-short-soft",
+"sync": 0.336
+},
+{
+"id": "reverse-whoosh-short-strong",
+"sync": 0.34
+},
+{
+"id": "riser-1s-soft",
+"sync": 0.982
+},
+{
+"id": "shimmer-long-bright",
+"sync": 0.01
+},
+{
+"id": "shimmer-long-sparkle",
+"sync": 0.01
+},
+{
+"id": "shimmer-medium-bright",
+"sync": 0.011
+},
+{
+"id": "swipe-medium-soft",
+"sync": 0
+},
+{
+"id": "swish-hard",
+"sync": 0.054
+},
+{
+"id": "swish-medium",
+"sync": 0.076
+},
+{
+"id": "swish-soft",
+"sync": 0.085
+},
+{
+"id": "whoosh-fast-medium",
+"sync": 0.096
+},
+{
+"id": "whoosh-fast-soft",
+"sync": 0.099
+},
+{
+"id": "whoosh-medium-hard",
+"sync": 0.201
+},
+{
+"id": "whoosh-medium-medium",
+"sync": 0.209
+},
+{
+"id": "whoosh-medium-soft",
+"sync": 0.229
+}
+]
