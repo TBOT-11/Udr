@@ -41,7 +41,7 @@ for name, frames in cues.items():
     for fr in frames: place(buf, fr, sfx_gain[name], duck=sfx_duck[name])
 
 # ---- voice-over: the owner records their own. Slots are fixed; with VO_DIR set we place + duck, without it the bed stays clean.
-VO_SLOTS = {"vo_hook": (14, 105), "vo_cards": (140, 300), "vo_phone": (384, 540), "vo_lock": (604, 700), "vo_brand": (706, 885)}
+VO_SLOTS = {"vo_hook": (8, 105), "vo_cards": (140, 300), "vo_phone": (384, 540), "vo_lock": (604, 700), "vo_brand": (698, 885)}
 vo_dir = os.environ.get("VO_DIR")
 if vo_dir:
     for name, (a, b) in VO_SLOTS.items():
