@@ -80,7 +80,7 @@ $('#avs').innerHTML=Object.values(LP).map(d=>`<path d="${d}"/>`).join('');
 const LC=[780,380],SC=[955.5,440.5],DS=[SC[0]-LC[0],SC[1]-LC[1]];
 /* ---------- state animated by GSAP ---------- */
 const S={
- hero:{x:540,y:960,ls:Math.log(35),r:0,a:1,glow:1,lock:0,trem:0},
+ hero:{x:540,y:960,ls:Math.log(35/1.55),pop:.55,r:0,a:1,glow:1,lock:0,trem:0},
  logo:{x:540,y:860,s:.58,a:1,gap:0,dark:0,ext:1},
  C:{z:3.4,a:0,x:-260,y:-60},N:{z:3.4,a:0,x:0,y:-160},D:{z:3.4,a:0,x:260,y:60},
  cam:{z:0,p:0},par:{x:0,y:0},flood:{r:0},cards:{a:0,y:0},net:{in:0,link:0,sc:1,heat:0,a:0,rot:0,y:930},
@@ -244,7 +244,7 @@ window.seek=t=>{t=((t%T)+T)%T;tl.time(t,false);
  const w=t>T/2?t-T:t,q=YH(clamp((w+.16)/.42));
  BEC.style.transform=`translateY(${-1300*q}px)`;
  YOU.style.visibility=w>-.16&&w<1.2?'visible':'hidden';
- const hs=t<2?Math.exp(S.hero.ls)/35:1;YOU.style.transformOrigin='540px 240px';YOU.style.transform=`translateY(${1300*(1-q)}px) scale(${Math.pow(hs,.8)})`;YOU.style.opacity=t<2?clamp((hs-.03)*12):1;
+ const hs=t<2?Math.exp(S.hero.ls)*1.55/35:1;YOU.style.transformOrigin='540px 240px';YOU.style.transform=`translateY(${1300*(1-q)}px) scale(${Math.pow(hs,.8)})`;YOU.style.opacity=t<2?clamp((hs-.03)*12):1;
  // impact shake
  let sx=0,sy=0,sr=0;sync.forEach(i=>{const d=t-i.t;if(d>=0&&d<.45){const e=i.a*Math.exp(-d*11);sx+=e*Math.sin(d*92);sy+=e*Math.cos(d*78);sr+=e*.018*Math.sin(d*64)}});
  $('#shake').style.transform=`translate(${sx}px,${sy}px) rotate(${sr}deg) scale(${1+Math.min(.03,(Math.abs(sx)+Math.abs(sy))*.0012)})`;
