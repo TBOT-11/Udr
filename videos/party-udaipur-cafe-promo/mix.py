@@ -17,7 +17,7 @@ voice=np.zeros((N,2));put(voice,v,0)
 FX=[(.02,'boom-hit-soft',-10),(1.74,'whoosh-medium-soft',-13),(1.95,'swipe-medium-firm',-12,-.3),(2.2,'swipe-medium-firm',-10,.3),(2.22,'impact-medium-firm',-11),(2.9,'swipe-slow-soft',-12),
 (4.45,'riser-1s-soft',-12),(4.48,'whoosh-slow-hard',-6),(4.98,'impact-deep-firm',-7),(4.99,'click-rocker-firm',-5),(5.08,'click-hover-firm',-6),(5.17,'click-hover-firm',-6),(5.3,'click-latch-firm',-5),(5.31,'shimmer-medium-bright',-14),
 (6.2,'swish-soft',-12,-.4),(6.42,'swish-medium',-11,.4),(6.7,'whoosh-medium-medium',-9),(6.94,'impact-heavy-firm',-7),(6.98,'swipe-medium-firm',-12),
-(7.94,'riser-1s-strong',-11),(7.97,'cinematic-slam-big',-7),(8.0,'shimmer-long-sparkle',-14),(8.56,'swipe-medium-firm',-9),(8.7,'impact-medium-firm',-11),
+(7.7,'whoosh-fast-medium',-8),(7.94,'riser-1s-strong',-11),(7.97,'cinematic-slam-big',-7),(8.0,'shimmer-long-sparkle',-14),(8.56,'swipe-medium-firm',-9),(8.7,'impact-medium-firm',-11),
 (8.99,'whoosh-medium-hard',-8,-.2),(9.06,'impact-heavy-hard',-5),(9.24,'pop-large-in',-9,.3),(9.28,'swipe-fast-firm',-11),
 (9.86,'whoosh-medium-hard',-8,.2),(9.94,'impact-heavy-hard',-5),(10.18,'swipe-fast-firm',-11),
 (10.78,'whoosh-medium-hard',-8,-.2),(10.98,'faller-1s-soft',-16),(11.2,'impact-deep-hard',-6),(11.21,'click-snap-firm',-7),(11.5,'swipe-medium-firm',-10),

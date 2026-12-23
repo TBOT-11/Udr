@@ -1,16 +1,12 @@
-// node render.mjs stills <dir> t1,t2,...      full-size PNG checks
-// node render.mjs video <out.mkv> [workers] [firstFrame] [endFrame]   lossless-ish picture, 4 sub-frames per frame = real motion blur
-import {createRequire} from 'module';import {spawn} from 'child_process';import {fileURLToPath} from 'url';import fs from 'fs';import path from 'path';
+// node render.mjs stills <dir> t1,t2,... [rs=.667] [n=4]    |    node render.mjs frames <dir> <first> <end> [rs] [n]   (resumable: skips frames already there)
+import {createRequire} from 'module';import {fileURLToPath} from 'url';import fs from 'fs';import path from 'path';import http from 'http';
 const require=createRequire(import.meta.url);let pw;try{pw=require('playwright')}catch{pw=require('/opt/node22/lib/node_modules/playwright')}
-const here=path.dirname(fileURLToPath(import.meta.url)),FPS=60,SUB=4;
-const [mode,out,arg,FROM=0,TO=1104]=process.argv.slice(2);
-const open=async()=>{const b=await pw.chromium.launch({args:['--allow-file-access-from-files','--force-color-profile=srgb']});const p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});p.on('pageerror',e=>{console.error('PAGE ERROR',e.message);process.exitCode=1});await p.goto('file://'+here+'/index.html');await p.evaluate(()=>window.ready);return[b,p]};
-if(mode==='stills'){fs.mkdirSync(out,{recursive:true});const[b,p]=await open();for(const t of arg.split(',').map(Number)){await p.evaluate(t=>seek(t),t);await p.screenshot({path:`${out}/s_${t.toFixed(2).padStart(5,'0')}.png`})}await b.close()}
-else{const n=+(arg||4),first=+FROM,total=+TO,per=Math.ceil((total-first)/n);const t0=Date.now();let done=0;
- const parts=await Promise.all(Array.from({length:n},async(_,w)=>{const a=first+w*per,z=Math.min(total,a+per),f=`${out}.part${w}.mkv`;const[b,p]=await open();
-  const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate',String(FPS*SUB),'-c:v','mjpeg','-i','-','-vf',`tmix=frames=${SUB},select='eq(mod(n,${SUB}),${SUB-1})',setpts=N/(${FPS}*TB)`,'-r',String(FPS),'-c:v','ffv1','-pix_fmt','yuv444p',f],{stdio:['pipe','inherit','inherit']});
-  for(let i=a;i<z;i++){for(let s=0;s<SUB;s++){await p.evaluate(t=>seek(t),(i+(s/SUB)*.5)/FPS);const buf=await p.screenshot({type:'jpeg',quality:100});if(!ff.stdin.write(buf))await new Promise(r=>ff.stdin.once('drain',r))}if(++done%60===0)console.log(done+'/'+total,((Date.now()-t0)/1000|0)+'s')}
-  ff.stdin.end();const code=await new Promise(r=>ff.on('close',r));if(code)throw Error('ffmpeg '+code);await b.close();return f}));
- fs.writeFileSync(out+'.txt',parts.map(f=>`file '${path.resolve(f)}'`).join('\n'));
- await new Promise((r,j)=>spawn('ffmpeg',['-v','error','-y','-f','concat','-safe','0','-i',out+'.txt','-c','copy',out],{stdio:'inherit'}).on('close',c=>c?j(Error('concat')):r()));
- for(const f of parts)fs.unlinkSync(f);fs.unlinkSync(out+'.txt')}
+const here=path.dirname(fileURLToPath(import.meta.url)),[mode,out,a,b,c,d]=process.argv.slice(2);
+const srv=http.createServer((q,r)=>{const f=path.join(here,path.normalize(decodeURIComponent(q.url.split('?')[0])));if(!f.startsWith(here)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('.html')?'text/html':f.endsWith('.js')?'text/javascript':'application/octet-stream'});fs.createReadStream(f).pipe(r)});await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+const vid=mode==='frames',rs=(vid?c:b)||.667,n=(vid?d:c)||4;fs.mkdirSync(out,{recursive:true});
+const br=await pw.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--force-color-profile=srgb']});const p=await br.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});p.setDefaultTimeout(0);p.on('pageerror',e=>{console.error('PAGE ERROR',e.message);process.exitCode=1});p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|non-indexed|swiftshader/i.test(m.text()))console.error(m.text().slice(0,900))});
+await p.goto(`http://127.0.0.1:${srv.address().port}/index.html?rs=${rs}&n=${n}${process.env.EXTRA||''}`);const t0=Date.now();await p.evaluate(()=>window.ready);console.log('loaded',((Date.now()-t0)/1000).toFixed(1)+'s');
+const grab=async(t,i,f)=>{const u=await p.evaluate(async([t,i,q])=>{await seek(t,i);return document.querySelector('canvas').toDataURL(q?'image/jpeg':'image/png',.98)},[t,i,vid]);fs.writeFileSync(f+'.tmp',Buffer.from(u.split(',')[1],'base64'));fs.renameSync(f+'.tmp',f)};
+if(vid){let k=0;for(let i=+a;i<+b;i++){const f=`${out}/f_${String(i).padStart(4,'0')}.jpg`;if(fs.existsSync(f))continue;await grab(i/60,i,f);if(++k%20===0)console.log(i,((Date.now()-t0)/1000/k).toFixed(2)+'s/frame')}}
+else for(const t of a.split(',').map(Number)){const s=Date.now();await grab(t,0,`${out}/s_${t.toFixed(2).padStart(5,'0')}.png`);console.log(t,((Date.now()-s)/1000).toFixed(1)+'s')}
+await br.close();srv.close();
