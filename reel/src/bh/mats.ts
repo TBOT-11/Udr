@@ -103,7 +103,7 @@ export const yantraMat = (map: THREE.Texture, glow: THREE.Texture) => new THREE.
       // the bindu opens like the face of the sun
       float R=length(p), rr=flare*1.9; float lim=rr+(fb(vec2(atan(p.y,p.x)*3.,t*1.4-R*4.))-.5)*.35*flare; float disk=1.-smoothstep(lim*.72,lim+.001,R); vec2 q=p*7./(1.+flare*2.); vec2 qq=q*2.2+curl(q*.9+t*.35)*1.1-p/(R+.2)*1.2+vec2(t*.6,-t*.9); float pl=fb(qq+curl(qq*1.6)*.5); pl=pl*.7+.3*abs(vn(qq*2.6)*2.-1.);
       vec3 sun=mix(vec3(.42,.016,.002),mix(vec3(1.25,.17,.012),vec3(2.4,1.05,.24),smoothstep(.52,.72,pl)),smoothstep(.26,.54,pl))*(1.+1.2*exp(-R*R*30./(rr*rr+.02))); c=mix(c,sun,disk*step(.001,flare)); c+=vec3(1.,.27,.04)*flare*1.1*exp(-max(R-rr*.8,0.)*4.);
-      float edge=smoothstep(1.005,.985,max(abs(p.x),abs(p.y))); vec3 floor_=vec3(.05,.030,.024)*(dif*.8+.03)*(.4+.9*fb(p*9.)); float under=.35+.65*smoothstep(1.,1.25,max(abs(p.x),abs(p.y))); floor_=floor_*under+vec3(1.,.30,.05)*(.05+fb(p*9.)*.12)*flare*2.; c=mix(floor_,c,max(edge,disk)); gl_FragColor=vec4(film(c*expo),1.);
+      float edge=smoothstep(1.005,.985,max(abs(p.x),abs(p.y))); vec3 floor_=vec3(.05,.030,.024)*(dif*.8+.03)*(.4+.9*fb(p*9.)); float under=.35+.65*smoothstep(1.,1.25,max(abs(p.x),abs(p.y))); floor_=floor_*under+vec3(1.,.30,.05)*(.05+fb(p*9.)*.12)*flare*2.; c=mix(floor_,c,max(edge,disk)); c=mix(c,vec3(2.2,1.35,.55),smoothstep(.55,1.0,flare)*.92); gl_FragColor=vec4(film(c*expo),1.);
     }`,
 });
 
