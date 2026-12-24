@@ -61,11 +61,14 @@ LINES = [(.20, 1.95, .35), (2.10, 3.72, 1.92), (4.76, 7.66, 3.65), (7.88, 9.42, 
 for a, b, t in LINES: put(vox, cut(a, b), t)
 vox = norm(vox); e = np.sqrt(ss.sosfiltfilt(ss.butter(1, 9, 'low', fs=R, output='sos'), (vox ** 2).mean(1)).clip(1e-9)); th = .09; vox *= np.where(e > th, (e / th) ** -.42, 1.)[:, None]
 vox = norm(vox + .75 * filt(vox, 'low', 190) + .28 * filt(vox, 'band', [2600, 5200])); vox = np.tanh(vox * 1.5) / np.tanh(1.5)
+strike = np.interp(np.arange(N) / R, [15.1, 15.25, 21.0, 21.2], [0, 1, 1, 0])      # the three 'bhasm' lines sit over the loudest drums
+vox *= (1 + .35 * strike)[:, None]
 hall = rev(filt(vox, 'high', 170), 2.6, 3000, 5); V = vox + hall * .26
 duck = 1 - .52 * np.clip(ss.sosfiltfilt(ss.butter(1, 3, 'low', fs=R, output='sos'), np.minimum(1, e * 9)), 0, 1)
 hush = np.interp(np.arange(N) / R, [0, FACE - .02, FACE + .05, OPEN - .02, OPEN, 29.2, 29.95], [1, 1, .22, .22, 1, 1, 0])[:, None]
 tail = rev(wet, 3.4, 4200, 9) * .5
-back = (mus * 1.0 + fx * .9 + tail) * duck[:, None] * hush + deep * .8 * (.45 + .55 * duck[:, None]) * hush
+back = (mus * 1.0 + fx * .9 + tail) * duck[:, None] * hush + deep * .8 * ((.45 + .55 * duck) * (1 - .38 * strike * (duck < .85)))[:, None] * hush
 if __name__ == '__main__':
+    if os.environ.get('STEM'): sf.write(os.environ['STEM'], V / np.abs(V).max() * .8, R); raise SystemExit
     r = lambda x: round(float(20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)), 1); print('rms voice', r(V), 'music', r(mus), 'fx', r(fx), 'drums', r(deep)); end = np.interp(np.arange(N) / R, [0, 29.6, 29.98], [1, 1, 0])[:, None]
     master((back * .62 + V * 1.0) * end, 'bhairavi'); master((mus + fx * .9 + tail + deep * .8) * hush * end, 'bhairavi_novoice')

@@ -23,7 +23,7 @@ export const titleMat = (map: THREE.Texture) => new THREE.ShaderMaterial({
       float sm=out_*(1.-rib); float a=fract(t*.18),b=fract(t*.18+.5); vec2 fl=(curl(P*.006+3.)*.9+vec2(.5,-.4))*34.; vec3 s=mix(T(P-fl*(a-.5)),T(P-fl*(b-.5)),abs(2.*a-1.)); c=mix(c,min(s,s*vec3(1.,.6,.6)+.0),sm);
       metal=mix(metal,smoothstep(.010,.05,c.g),letters); float n=vn(P*.028)*.6+vn(P*.085)*.4, l=dot(c,vec3(.3,.59,.11));
       float ky=yan*1.45-(length(P-vec2(473.,406.))/390.*.95+n*.12), kl=on*1.55-(P.x/941.*.95+n*.32), ko=lot*1.4-(abs(P.x-476.)/420.*.9+n*.1);
-      vec3 hy=c*(1.+4.*exp(-max(ky,0.)*7.))*smoothstep(0.,.05,ky); hy*=1.+.25*sin(t*3.-length(P-vec2(473.,406.))*.03);
+      vec3 hy=c*(1.+4.*exp(-max(ky,0.)*7.))*smoothstep(0.,.05,ky); hy*=1.+.25*sin(t*3.-length(P-vec2(473.,406.))*.03); hy=mix(c*.62*smoothstep(0.,.8,yan),hy,max(smoothstep(.10,.28,c.r),smoothstep(0.,.35,ky)));
       float hot=exp(-max(kl,0.)*4.); vec3 mol=vec3(1.5,.34,.04)*(.35+l*2.2)+vec3(1.,.72,.3)*hot*.55; float sw=exp(-pow((v.x+v.y*.18-sweep)/.08,2.)); vec3 cl=c*1.2; cl+=cl*sw*2.2; cl=mix(cl,mol*1.3,hot)*smoothstep(0.,.06,kl)+vec3(1.,.17,.03)*l*.16*smoothstep(.2,.9,yan)*(1.-smoothstep(0.,.06,kl)); cl=mix(c*smoothstep(0.,.3,kl)*step(ky*0.,1.),cl,metal);
       vec3 co=c*(1.+3.*exp(-max(ko,0.)*5.))*smoothstep(0.,.06,ko); co=mix(c*.62*smoothstep(0.,.8,yan),co,smoothstep(.05,.16,c.r));
       vec3 z=c*.62*smoothstep(0.,.8,yan)*(1.-low*.55); z=mix(z,hy,yant); z=mix(z,co,lotus); z=mix(z,mix(hy*yant+z*(1.-yant),cl,max(metal,.0)),letters); z*=mix(1.,smoothstep(0.,.4,kl),max(rib,box(P,vec2(-60.,1050.),vec2(1000.,1135.),6.)));
