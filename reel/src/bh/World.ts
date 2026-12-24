@@ -4,6 +4,17 @@ import {plateMat, yantraMat} from './mats';
 import {titleMat} from './title';
 // 24 fps, 80 BPM: one beat is 18 frames and every cut sits on a beat
 export const S = {ghat: 72, yantra: 126, flare: 196, veil: 216, sun: 252, face: 288, open: 302, s1: 360, s2: 405, s3: 450, s4: 504, hands: 558, abhaya: 588, title: 636, end: 720};
+// One continuous flight: before a cut the camera dives into a point of the picture, after it the next picture is left the same way.
+// [cut, frames in, x, y, zoom gain, frames out, x, y, zoom gain]; x and y are plate fractions, y up
+const LINKS = [[0, 0, 0, 0, 0, 46, .504, .70, 1.5], [S.yantra, 16, .61, .425, 6, 0, 0, 0, 0], [S.sun, 14, .86, .87, 2.4, 18, .5, .753, 2.4], [S.face, 11, .5, .41, 3, 0, 0, 0, 0], [S.s1, 14, .504, .715, 7, 15, .37, .76, 2.4],
+  [S.s2, 11, .25, .5, 3, 14, .5, .5, .5], [S.s3, 20, .5, .53, 6, 14, .625, .81, 2], [S.s4, 12, .625, .81, 4, 18, .5, .88, 1.6], [S.hands, 11, .5, .5, 3, 18, .5, .78, 1.7]];
+const fly = (t: number, x: number, y: number, z: number): [number, number, number] => {
+  for (const [c, n, ax, ay, ag, m, bx, by, bg] of LINKS) {
+    if (n && t >= c - n && t < c) {const g = Math.pow((t - c + n) / n, 2.6), k = 1 - g * .97; return [ax + (x - ax) * k, ay + (y - ay) * k, z * (1 + ag * g)];}
+    if (m && t >= c && t < c + m) {const g = Math.pow(1 - (t - c) / m, 3), k = 1 - g * .97; return [bx + (x - bx) * k, by + (y - by) * k, z * (1 + bg * g)];}
+  }
+  return [x, y, z];
+};
 export type Assets = {tex: Record<string, THREE.Texture>; asp: Record<string, number>};
 type U = Record<string, {value: any}>;
 
@@ -34,7 +45,7 @@ export class World {
   }
   update(t: number) {
     const sec = t / 24, vis = (n: string) => {Object.entries(this.P).forEach(([k, m]) => {m.visible = k === n;}); return n ? ((this.P[n].material as THREE.ShaderMaterial).uniforms as U) : null;}; let emb: [number, (i: number) => [number, number], number, number] = [0, () => [0, 0], 0, 0]; let dim = 0;
-    const cam = (u: U, x: number, y: number, z: number, d: number, px = 0, py = 0, roll = 0) => {const g = 1 + d * u.focus.value, hy = .5 / z * g + .006 + Math.abs(py), hx = 9 / 32 / (z * u.asp.value) * g + (.006 + Math.abs(px)) / u.asp.value; x = hx >= .5 ? .5 : clamp(x, hx, 1 - hx); y = hy >= .5 ? .5 : clamp(y, hy, 1 - hy); u.cen.value.set(x, y); u.zoom.value = z; u.dolly.value = d; u.par.value.set(px, py); u.roll.value = roll; u.t.value = sec;};
+    const cam = (u: U, x: number, y: number, z: number, d: number, px = 0, py = 0, roll = 0) => {[x, y, z] = fly(t, x, y, z); px *= 1.5; const g = 1 + d * u.focus.value, hy = .5 / z * g + .006 + Math.abs(py), hx = 9 / 32 / (z * u.asp.value) * g + (.006 + Math.abs(px)) / u.asp.value; x = hx >= .5 ? .5 : clamp(x, hx, 1 - hx); y = hy >= .5 ? .5 : clamp(y, hy, 1 - hy); u.cen.value.set(x, y); u.zoom.value = z; u.dolly.value = d; u.par.value.set(px, py); u.roll.value = roll; u.t.value = sec;};
     this.title.visible = t >= S.title;
     if (t < S.ghat) { // eyes closed, one lamp finding her face in the dark
       const u = vis('open')!, k = t / S.ghat; u.focus.value = .75; cam(u, .508, lerp(.592, .60, k), lerp(1.26, 1.42, k), .10, lerp(-.012, .012, k));  u.eyes.value = 0; u.eye3.value = 0; u.iris.value = 0; u.sunC.value.set(.5, .738); u.sunGain.value = .5; u.haze.value = .8;
@@ -54,13 +65,13 @@ export class World {
     } else if (t < S.s2) {
       const u = vis('yogi')!, k = prog(t, S.s1, S.s2); u.focus.value = .5; cam(u, .5, lerp(.52, .535, k), lerp(1.30, 1.17, expoOut(prog(t, S.s1, S.s1 + 14))) + k * .04, .24, lerp(-.015, .015, k));  u.sunC.value.set(.24, .30); u.burn.value = 1; u.sunGain.value = 1.35; u.sway.value = 0; u.haze.value = .8; u.beam.value = .20; u.expo.value = 1 + .9 * hit(t, S.s1, .35); u.flick.value = 1.2; emb = [.6, (i) => [-280 + (rnd(i + 31) - .5) * 260, -420], 330, 260];
     } else if (t < S.s3) {
-      const u = vis('ruby')!, k = prog(t, S.s2, S.s3); u.focus.value = .1; cam(u, .5, .50, lerp(1.10, 1.40, k) + .20 * (1 - expoOut(prog(t, S.s2, S.s2 + 12))), .75, 0, 0);  u.burn.value = 0; u.sway.value = 0; u.drift.value = 0; u.floorY.value = .455; u.rip.value = .55; u.expo.value = 1 + .9 * hit(t, S.s2, .35); u.flick.value = 1.3; emb = [0, () => [0, 0], 0, 0];
+      const u = vis('ruby')!, k = prog(t, S.s2, S.s3); u.focus.value = .1; cam(u, .5, .51, lerp(1.08, 1.75, k) + .20 * (1 - expoOut(prog(t, S.s2, S.s2 + 12))), .75, 0, 0);  u.burn.value = 0; u.sway.value = 0; u.drift.value = 0; u.floorY.value = .455; u.rip.value = .55; u.expo.value = 1 + .9 * hit(t, S.s2, .35); u.flick.value = 1.3; emb = [0, () => [0, 0], 0, 0];
     } else if (t < S.s4) { // inside the sun
       const u = vis('back')!, k = prog(t, S.s3, S.s4); u.focus.value = .2; cam(u, lerp(.545, .52, k), lerp(.745, .755, k), lerp(2.0, 2.32, k) + .3 * (1 - expoOut(prog(t, S.s3, S.s3 + 12))), .0, 0, 0, lerp(-.05, .05, k));  u.sunC.value.set(.497, .753); u.floorY.value = -1; u.burn.value = 1; u.haze.value = 2; u.sunGain.value = 1.5; u.expo.value = 1 + .9 * hit(t, S.s3, .35); emb = [.5, (i) => [(rnd(i + 31) - .5) * 1100, -900], 700, 400];
     } else if (t < S.hands) {
       const u = vis('throne')!, k = prog(t, S.s4, S.hands); u.focus.value = .35; cam(u, .5, lerp(.50, .515, k), lerp(1.13, 1.25, k) + .16 * (1 - expoOut(prog(t, S.s4, S.s4 + 12))), .26, lerp(-.02, .02, k));  u.burn.value = 0; u.sway.value = 0; u.drift.value = 0; u.beam.value = .28; u.floorY.value = .10; u.rip.value = .5; u.expo.value = 1 + .8 * hit(t, S.s4, .35); u.flick.value = 1.4;
     } else if (t < S.title) {
-      const u = vis('hands')!, k = prog(t, S.hands, S.title), e = inOut(prog(t, S.hands + 24, S.abhaya + 8)), g = Math.pow(prog(t, S.title - 20, S.title), 3); u.focus.value = .35; cam(u, lerp(lerp(.5, .43, e), .289, g), lerp(lerp(.60, .615, e), .523, g), (lerp(1.13, 1.42, e) + k * .10) * (1 + g * 3.2), .22, lerp(-.01, .01, k)); u.sunC.value.set(.495, .845); u.haze.value = 1; u.sway.value = 1.7; u.expo.value = 1 + .8 * hit(t, S.hands, .3); u.sunGain.value = 1.1;
+      const u = vis('hands')!, k = prog(t, S.hands, S.title), e = .5 - .5 * Math.cos(Math.PI * prog(t, S.hands + 4, S.title - 22)), g = Math.pow(prog(t, S.title - 20, S.title), 3); u.focus.value = .35; cam(u, lerp(lerp(.5, .43, e), .289, g), lerp(lerp(.60, .615, e), .523, g), (lerp(1.13, 1.42, e) + k * .10) * (1 + g * 3.2), .22, lerp(-.01, .01, k)); u.sunC.value.set(.495, .845); u.haze.value = 1; u.sway.value = 1.7; u.expo.value = 1 + .8 * hit(t, S.hands, .3); u.sunGain.value = 1.1;
       u.pal.value.set(.289, .523, .055, .35 + .85 * prog(t, S.abhaya - 4, S.abhaya + 14)); emb = [.45, (i) => [(rnd(i + 31) - .5) * 1200, -850], 240, 400]; dim = prog(t, S.title - 5, S.title);
     } else { vis(''); const u = (this.title.material as THREE.ShaderMaterial).uniforms as U, k = t - S.title; u.t.value = sec; u.yan.value = cubicOut(clamp((k - 1) / 24)); u.on.value = inOut(clamp((k - 4) / 38)) * .5 + clamp((k - 4) / 38) * .5; u.lot.value = cubicOut(clamp((k - 30) / 18)); u.sweep.value = lerp(-.3, 1.4, clamp((k - 48) / 24)); u.zoom.value = lerp(1.06, 1.0, cubicOut(k / 90)); u.fadeOut.value = prog(t, S.end - 10, S.end - 2); emb = [.4 * (1 - prog(t, S.end - 20, S.end - 6)), (i) => [(rnd(i + 31) - .5) * 700, -120], 260, 300]; }
     this.setEmbers(sec, ...emb); (this.dim.material as THREE.ShaderMaterial).uniforms.k.value = dim; this.dim.visible = dim > 0;
