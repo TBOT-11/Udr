@@ -45,13 +45,16 @@ boom(S4, .6, 2.0); boom(CARD, 1.0, 3.0); drum(CARD + .75, .4, .8, 1); drum(CARD 
 # ---- temple: bell, bowl, conch
 bl = load('bell2'); bl = norm(bl[max(0, onset(bl) - 200):]); 
 def bell(t, g, p=1., sec=5): y = fade(pitch(bl, p)[:int(sec * R)], .001, sec * .6); put(fx, y, t, g); put(wet, y, t, g * .5)
-bell(0, .42); bell(GHAT + .1, .13, 1.0, 3); bell(OPEN, .5, .5, 4); bell(C(309), .22, 2.0, 2.5); bell(S4, .22, 1.0, 3); bell(CARD, .55, .5, 3.4); bell(28.95, .34, 1.0, 1.0)
+bell(0, .42); bell(GHAT + .1, .13, 1.0, 3); bell(OPEN, .5, .5, 4); bell(C(309), .22, 2.0, 2.5); bell(S4, .22, 1.0, 3); bell(VEIL, .30, .84, 3); bell(SUN, .26, .8, 3);
+for i in range(26): bell(YAN + .1 + 2.6 * (i / 26) ** .85, .020 + .03 * (i / 26), [3.2, 3.6, 4.27, 4.8, 5.4][i * 7 % 5], .5)      # gold pieces ringing as they land
+bell(CARD, .55, .5, 3.4); bell(28.95, .34, 1.0, 1.0)
 ch = pitch(load('conch', .35, 6), 311.1 / 323); ch = norm(filt(ch, 'high', 160)); y = fade(ch[:int(3.0 * R)], .10, 1.3); put(fx, y, CARD - .05, .34); put(wet, y, CARD - .05, .4)
 # ---- places and matter: breath, water, hot metal, fire
 put(fx, fade(norm(load('inh', 0, 2.2)), .2, .5), .1, .06)
 lp = norm(load('lap', 8, 4)); put(fx, fade(lp, .5, 1.2), GHAT - .1, .22)
 cr = norm(filt(load('crack', 2, 30), 'high', 700)); cr = np.tanh(cr * 5) * .5; 
 for a, b, g in ((0, 3, .10), (GHAT, 5.4, .06), (YAN, VEIL, .34), (VEIL, FACE, .20), (FACE, S1, .12), (S1, S2, .28), (S3, S4, .3), (S4, HANDS, .1), (CARD, 29.6, .16)): put(fx, fade(cr[int(a * R) % (20 * R):][:int((b - a) * R)], .08, .35), a, g)
+for g, a, d in ((.55, 17.75, 1.1), (.4, 18.3, .7)): put(fx, fade(cr[int(9 * R):][:int(d * R)], .06, .4), a, g)      # the palace catching fire
 lv = norm(filt(load('lava', 10, 14), 'band', [90, 3200])); put(fx, env(lv[:int(3.8 * R)], [(0, .1), (2.7, .8), (3.1, 1), (3.8, 0)]), YAN, .30); put(fx, fade(lv[int(5 * R):int(8.2 * R)], .02, 1.4), VEIL, .22); put(fx, fade(lv[int(8 * R):int(10.2 * R)], .02, .4), S3, .30)
 sz = filt(rng.normal(size=(int(3.4 * R), 2)), 'band', [3800, 11000]) * (.4 + .6 * np.abs(filt(rng.normal(size=(int(3.4 * R), 2)), 'low', 22)) * 60).clip(0, 1.4); put(fx, env(norm(sz), [(0, 0), (.15, .8), (2.9, 1), (3.4, 0)]), YAN + .05, .035)   # ghee on hot copper
 vl = norm(load('volc', .0, 4)); put(fx, fade(vl, .01, 2), FLARE - .02, .42); put(deep, sub(1.6, 60, 26), FLARE, .8); put(fx, fade(vl[int(1 * R):int(3 * R)], .02, 1.2), CARD, .18)

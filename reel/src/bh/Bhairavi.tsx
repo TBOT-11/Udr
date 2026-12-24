@@ -10,7 +10,7 @@ import {S, World, type Assets} from './World';
 const load = async (): Promise<Assets> => {
   const tl = new THREE.TextureLoader(), tex: Assets['tex'] = {}, asp: Assets['asp'] = {};
   const tx = async (k: string, p: string, srgb: boolean) => {const t = await tl.loadAsync(staticFile('bh/' + p)); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; tex[k] = t; asp[k] = t.image.width / t.image.height;};
-  await Promise.all([...['open', 'closed', 'ghat', 'KEY', 'back', 'yogi', 'ruby', 'throne', 'hands', 'title'].map((n) => tx(n, n + '.jpg', true)), ...['open', 'ghat', 'KEY', 'back', 'yogi', 'ruby', 'throne', 'hands'].flatMap((n) => [tx(n + '_d', n + '_d.jpg', false), tx(n + '_m', n + '_m.png', false)]), tx('yantra', 'yantra.png', false), tx('yglow', 'yglow.png', false)]);
+  await Promise.all([...['open', 'closed', 'ghat', 'KEY', 'back', 'yogi', 'ruby', 'throne', 'hands', 'title'].map((n) => tx(n, n + '.jpg', true)), ...['open', 'ghat', 'KEY', 'back', 'yogi', 'ruby', 'throne', 'hands'].flatMap((n) => [tx(n + '_d', n + '_d.jpg', false), tx(n + '_m', n + '_m.png', false)]), tx('bell_KEY', 'bell_KEY.png', true), tx('bell_back', 'bell_back.png', true), tx('yantra', 'yantra.png', false), tx('yglow', 'yglow.png', false)]);
   return {tex, asp};
 };
 const Stage = ({assets, t}: {assets: Assets; t: number}) => {const w = useMemo(() => new World(assets), [assets]); useLayoutEffect(() => w.update(t), [w, t]); return <primitive object={w.root} />;};

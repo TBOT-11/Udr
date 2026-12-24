@@ -17,11 +17,11 @@ export const plateMat = (o: {map: THREE.Texture; map2?: THREE.Texture; dep: THRE
     cen: {value: V2(.5, .5)}, zoom: {value: 1}, roll: {value: 0}, par: {value: V2()}, dolly: {value: 0}, focus: {value: .5},
     burn: {value: 1}, sway: {value: 1}, drift: {value: 1}, sunC: {value: V2(.5, .7)}, flick: {value: 1}, floorY: {value: -1}, rip: {value: 1},
     expo: {value: 1}, lift: {value: .55}, amb: {value: 1}, lamp: {value: V4(.5, .5, .5, 0)}, lampCol: {value: V3(1, .62, .3)}, haze: {value: 0}, sat: {value: 1}, sunGain: {value: 1},
-    eyes: {value: -1}, eye3: {value: -1}, iris: {value: 0}, pal: {value: V4(0, 0, 0, 0)}, beam: {value: 0}, dof: {value: 0},
+    eyes: {value: -1}, eye3: {value: -1}, iris: {value: 0}, pal: {value: V4(0, 0, 0, 0)}, beam: {value: 0}, dof: {value: 0}, bell: {value: null}, bBox: {value: V4()}, bPiv: {value: V2()}, bAng: {value: 0}, bOn: {value: 0}, ash: {value: 0}, ashC: {value: V2(.5, .5)},
   },
   fragmentShader: `
     varying vec2 v; uniform sampler2D map,map2,dep,mask; uniform float asp,t,zoom,roll,dolly,focus,burn,sway,drift,flick,floorY,rip,expo,lift,amb,haze,sat,sunGain,eyes,eye3,iris,beam,dof;
-    uniform vec2 cen,par,sunC; uniform vec4 lamp,pal; uniform vec3 lampCol;
+    uniform sampler2D bell; uniform vec4 bBox; uniform vec2 bPiv,ashC; uniform float bAng,bOn,ash; uniform vec2 cen,par,sunC; uniform vec4 lamp,pal; uniform vec3 lampCol;
     ${NOISE}
     const float SC=9./16.;
     float lag(float x,vec3 X,vec3 Y){return Y.x*(x-X.y)*(x-X.z)/((X.x-X.y)*(X.x-X.z))+Y.y*(x-X.x)*(x-X.z)/((X.y-X.x)*(X.y-X.z))+Y.z*(x-X.x)*(x-X.y)/((X.z-X.x)*(X.z-X.y));}
@@ -62,6 +62,7 @@ export const plateMat = (o: {map: THREE.Texture; map2?: THREE.Texture; dep: THRE
         float a=fract(sec*.42),bb=fract(sec*.42+.5); vec3 c1=L(map,u-fl*(a-.5)*.034),c2=L(map,u-fl*(bb-.5)*.034); vec3 pl=mix(c1,c2,abs(2.*a-1.));
         float gr=fb(q*26.+curl(q*6.+sec*.3)*1.2-rn*.9+vec2(sec*.5,-sec*.8)); pl*=.55+.8*smoothstep(.25,.75,gr); c=mix(c,pl*sunGain,min(1.,m.r*burn)); }
       if(drift>0.&&m.b>.004){ float a=fract(sec*.16),bb=fract(sec*.16+.5); vec2 fl=(vec2(.8,.12)+curl(u*A*5.)*.35)*vec2(1./asp,1.)*.03; c=mix(c,mix(L(map,u-fl*(a-.5)),L(map,u-fl*(bb-.5)),abs(2.*a-1.)),m.b); }
+      if(bOn>0.){ vec2 r=(u-bPiv)*A; r=mat2(cos(bAng),-sin(bAng),sin(bAng),cos(bAng))*r; vec2 q=(bPiv+r/A-bBox.xy)/bBox.zw; if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){ vec4 s=texture2D(bell,q); c=mix(c,s.rgb*(1.+.5*bAng),s.a); } }
       float l=dot(c,vec3(.3,.59,.11));
       if(dof>0.){ float k=clamp(abs(d)*dof,0.,1.)*.012; vec3 s=c; for(int i=0;i<12;i++){ float an=float(i)*2.399, rr=sqrt((float(i)+.5)/12.)*k; vec3 x=L(map,u+vec2(cos(an)/asp,sin(an))*rr); s+=x*(1.+2.*dot(x,x)); } float wsum=13.; c=mix(c,s/wsum,smoothstep(.0008,.003,k)); }
       c=mix(vec3(l),c,sat);
@@ -71,7 +72,11 @@ export const plateMat = (o: {map: THREE.Texture; map2?: THREE.Texture; dep: THRE
       float lm=lamp.w*exp(-dot((u-lamp.xy)*A,(u-lamp.xy)*A)/(lamp.z*lamp.z)); c*=amb+lm*lampCol;
       if(pal.w>0.){ float r=length((u-pal.xy)*A)/pal.z; float g=max(0.,c.g*1.25-.12*c.r-.22)*(1.-smoothstep(.7,1.1,r)); c+=vec3(1.,.42,.10)*(g*7.+exp(-r*r*2.2)*.10)*pal.w; }
       if(beam>0.){ float sh=fb(vec2((u.x-.5)*asp/(1.35-u.y)*16.,sec*.10)); c+=vec3(1.,.52,.2)*beam*sh*sh*smoothstep(.55,1.,u.y)*exp(-pow((u.x-.5)*asp*3.4/(1.5-u.y),2.)); }
-      gl_FragColor=vec4(film(c*expo),1.);
+      float al=1.;
+      if(ash>0.){ // paper-thin picture burning away from ashC: glowing rim, charred border, then nothing
+        vec2 q=(u-ashC)*A; float n1=fb(u*A*7.+3.)*.62+vn(u*A*46.)*.16+vn(u*A*120.)*.06, k=ash*1.24-(n1*.62+length(q)*1.75); al=1.-smoothstep(0.,.010,k); float o=-k;
+        c*=mix(.03,1.,smoothstep(.015,.17,o)); c+=vec3(1.,.24,.03)*(exp(-max(o,0.)*80.)*2.7+exp(-max(o,0.)*24.)*.16)*(.65+.7*vn(u*A*60.+vec2(0.,-sec*5.)))*smoothstep(0.,.06,ash); }
+      gl_FragColor=vec4(film(c*expo),al);
     }`,
 });
 
