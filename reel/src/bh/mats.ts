@@ -4,7 +4,7 @@ const NOISE = `
   float h1(vec2 p){p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y);}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
   float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(.8,.6,-.6,.8)*p*2.03+17.;a*=.5;}return s;}
-  vec3 film(vec3 c){c.g*=1.-.14*smoothstep(.6,1.2,c.r); return mix(c,.62+.75*(1.-exp(-(c-.62)/.75)),step(.62,c));} // per channel: hot red rolls to orange and gold, never to pink
+  vec3 film(vec3 c){c=vec3(c.r>=0.?min(c.r,40.):0.,c.g>=0.?min(c.g,40.):0.,c.b>=0.?min(c.b,40.):0.); c.g*=1.-.14*smoothstep(.6,1.2,c.r); return mix(c,.62+.75*(1.-exp(-(c-.62)/.75)),step(.62,c));} // per channel: hot red rolls to orange and gold, never to pink
   vec2 curl(vec2 p){float e=.12;float a=vn(p+vec2(0,e))-vn(p-vec2(0,e)),b=vn(p+vec2(e,0))-vn(p-vec2(e,0));return vec2(a,-b)/(2.*e);}`;
 const V2 = (x = 0, y = 0) => new THREE.Vector2(x, y), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), V4 = (x = 0, y = 0, z = 0, w = 0) => new THREE.Vector4(x, y, z, w);
 
@@ -55,7 +55,7 @@ export const plateMat = (o: {map: THREE.Texture; map2?: THREE.Texture; dep: THRE
       u+=w*m.g*sway*vec2(.0042/asp*.6,.0036);
       // refractive heat above anything burning
       if(haze>0.){ u+=curl(vec2(u.x*asp*16.,u.y*13.-sec*1.6))*haze*.0009*(1.-smoothstep(.0,.3,abs(d)*0.)); }
-      if(floorY>0.){ float f=smoothstep(floorY,floorY-.05,u.y); float s=(floorY-u.y)*2.+.3; u.x+=f*rip*.0035*s*(sin(u.y*210./s+sec*3.1)+.6*sin(u.y*330./s-sec*4.3+u.x*20.)); u.y+=f*rip*.0018*s*sin(u.y*150./s+sec*2.3+u.x*31.); }
+      if(floorY>0.){ float f=smoothstep(floorY,floorY-.05,u.y); float s=max(floorY-u.y,0.)*2.+.3; u.x+=f*rip*.0035*s*(sin(u.y*210./s+sec*3.1)+.6*sin(u.y*330./s-sec*4.3+u.x*20.)); u.y+=f*rip*.0018*s*sin(u.y*150./s+sec*2.3+u.x*31.); }
       vec3 c=tex(u);
       // plasma: two overlapping advected copies so it streams without ever smearing
       if(burn>0.&&m.r>.004){ vec2 r=(u-sunC)*A; vec2 q=u*A; vec2 rn=r/(length(r)+.12); vec2 fl=rn*.55+curl(q*7.+sec*.12)*.55+curl(q*19.-sec*.2)*.28; fl*=vec2(1./asp,1.);

@@ -1,0 +1,2 @@
+Freesound, CC0: bell2 668647, conch 78974, taiko 261468, sarG 167088, tanpe 506312, om2 250264, crack 181563, lava 871610, lap 318064, volc 675740, inh 219176
+Voice: ElevenLabs (elevenlabs.io), voice "Reyaansh - Powerful Mythology Narrator". vo.wav is not in the repository.

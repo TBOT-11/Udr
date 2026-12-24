@@ -4,3 +4,4 @@ out/*.wav
 public/shil/
 public/bh/
 __pycache__
+audio/bh/vo.wav
