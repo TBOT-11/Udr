@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import {clamp, cubicOut, expoOut, hit, inOut, lerp, prog, rnd} from '../time';
 import {plateMat, yantraMat} from './mats';
-import {titleMat} from './title';
+import {sealMat} from './title';
 // 24 fps, 80 BPM: one beat is 18 frames and every cut sits on a beat
-export const S = {ghat: 72, yantra: 126, flare: 196, veil: 216, sun: 261, face: 306, open: 324, s1: 378, s2: 414, s3: 450, s4: 486, hands: 522, abhaya: 576, title: 630, end: 720};
+export const S = {ghat: 72, yantra: 126, flare: 196, veil: 216, sun: 261, face: 306, open: 324, s1: 378, s2: 414, s3: 450, s4: 486, hands: 522, abhaya: 576, title: 630, close: 666, end: 720};
 export type Assets = {tex: Record<string, THREE.Texture>; asp: Record<string, number>};
 type U = Record<string, {value: any}>;
 
@@ -12,7 +12,7 @@ export class World {
   constructor(private a: Assets) {
     const {tex, asp} = a; const plate = (n: string, map: string, map2?: string) => {const mk = n === 'closed' ? 'open' : n; const m = plateMat({map: tex[map], map2: map2 ? tex[map2] : undefined, dep: tex[mk + '_d'], mask: tex[mk + '_m'], aspect: asp[n]}); this.add(n, m, 0);};
     plate('open', 'open', 'closed'); ['ghat', 'KEY', 'back', 'yogi', 'ruby', 'throne', 'hands'].forEach((n) => plate(n, n)); this.add('yantra', yantraMat(tex.yantra, tex.yglow), 0);
-    this.title = new THREE.Mesh(this.quad, titleMat(tex.title)); this.title.renderOrder = 0; this.title.frustumCulled = false; this.root.add(this.title);
+    this.title = new THREE.Mesh(this.quad, sealMat(tex.seal)); this.title.renderOrder = 0; this.title.frustumCulled = false; this.root.add(this.title);
     this.embers();
     this.dim = new THREE.Mesh(this.quad, new THREE.ShaderMaterial({transparent: true, depthTest: false, depthWrite: false, uniforms: {k: {value: 0}}, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform float k; void main(){gl_FragColor=vec4(0.,0.,0.,k);}'})); this.dim.renderOrder = 20; this.dim.frustumCulled = false; this.root.add(this.dim);
   }
@@ -33,12 +33,14 @@ export class World {
     } this.emb.instanceMatrix.needsUpdate = true; k.needsUpdate = true;
   }
   update(t: number) {
-    const sec = t / 24, vis = (n: string) => {Object.entries(this.P).forEach(([k, m]) => {m.visible = k === n;}); return n ? ((this.P[n].material as THREE.ShaderMaterial).uniforms as U) : null;}; let emb: [number, (i: number) => [number, number], number, number] = [0, () => [0, 0], 0, 0]; let dim = 0;
+    let sec = t / 24; const vis = (n: string) => {Object.entries(this.P).forEach(([k, m]) => {m.visible = k === n;}); return n ? ((this.P[n].material as THREE.ShaderMaterial).uniforms as U) : null;}; let emb: [number, (i: number) => [number, number], number, number] = [0, () => [0, 0], 0, 0]; let dim = 0;
     const cam = (u: U, x: number, y: number, z: number, d: number, px = 0, py = 0, roll = 0) => {const g = 1 + d * u.focus.value, hy = .5 / z * g + .006 + Math.abs(py), hx = 9 / 32 / (z * u.asp.value) * g + (.006 + Math.abs(px)) / u.asp.value; x = hx >= .5 ? .5 : clamp(x, hx, 1 - hx); y = hy >= .5 ? .5 : clamp(y, hy, 1 - hy); u.cen.value.set(x, y); u.zoom.value = z; u.dolly.value = d; u.par.value.set(px, py); u.roll.value = roll; u.t.value = sec;};
-    this.title.visible = t >= S.title;
-    if (t < S.ghat) { // eyes closed, one lamp finding her face in the dark
+    this.title.visible = t >= S.title && t < S.close;
+    if (t < S.ghat || t >= S.close) { // the last shot ends exactly where the first begins, so the reel loops
+      const T0 = t; if (t >= S.close) t -= S.end; sec = t / 24;, one lamp finding her face in the dark
       const u = vis('open')!, k = t / S.ghat; u.focus.value = .75; cam(u, .508, lerp(.592, .60, k), lerp(1.26, 1.42, k), .10, lerp(-.012, .012, k));  u.eyes.value = 0; u.eye3.value = 0; u.iris.value = 0; u.sunC.value.set(.5, .738); u.sunGain.value = .5; u.haze.value = .8;
-      u.amb.value = lerp(.50, .62, k); u.lamp.value.set(lerp(.18, .78, inOut(k)), lerp(.62, .66, k), .24, 1.15); u.expo.value = 1; dim = t < 3 ? .0 : 0; emb = [.35, (i) => [(rnd(i + 31) - .5) * 1300, -900], 260, 300]; if (t > 68) dim = prog(t, 67, 72) * .9;
+      u.amb.value = lerp(.50, .62, k); u.lamp.value.set(lerp(.18, .78, inOut(Math.max(0, k))), lerp(.62, .66, k), .24, 1.15); u.expo.value = 1; emb = [.35, (i) => [(rnd(i + 31) - .5) * 1300, -900], 260, 300]; if (t > 66) dim = prog(t, 67, 72) * .9;
+      if (t < 0) {const o = 1 - inOut(prog(T0, S.close + 24, S.end - 12)); u.eyes.value = o; u.eye3.value = 1 - inOut(prog(T0, S.close + 18, S.end - 16)); u.iris.value = .5 * o; dim = (1 - prog(T0, S.close, S.close + 9)) * .95;}
     } else if (t < S.yantra) {
       const u = vis('ghat')!, k = prog(t, S.ghat, S.yantra); u.focus.value = .6; cam(u, .5, lerp(.56, .43, cubicOut(k)), lerp(1.04, 1.22, k), .16, 0, lerp(-.02, .03, k));  u.burn.value = 0; u.sway.value = 0; u.drift.value = 1; u.floorY.value = .30; u.rip.value = 1.2; u.flick.value = 1.3; u.lift.value = 1.6; u.lamp.value.set(.5, .43, .16, 1.0); u.amb.value = 1.05; dim = (1 - prog(t, S.ghat, S.ghat + 4)) * .8;
     } else if (t < S.veil) {
@@ -62,7 +64,7 @@ export class World {
     } else if (t < S.title) {
       const u = vis('hands')!, k = prog(t, S.hands, S.title), e = inOut(prog(t, S.hands + 24, S.abhaya + 6)), g = Math.pow(prog(t, S.title - 20, S.title), 3); u.focus.value = .35; cam(u, lerp(lerp(.5, .43, e), .297, g), lerp(lerp(.60, .615, e), .524, g), (lerp(1.13, 1.42, e) + k * .10) * (1 + g * 3.2), .22, lerp(-.01, .01, k)); u.sunC.value.set(.5, .794); u.haze.value = 1; u.sway.value = 1.7; u.expo.value = 1 + .8 * hit(t, S.hands, .3); u.sunGain.value = 1.1;
       u.pal.value.set(.297, .524, .055, .35 + .85 * prog(t, S.abhaya - 4, S.abhaya + 14)); emb = [.45, (i) => [(rnd(i + 31) - .5) * 1200, -850], 240, 400]; dim = prog(t, S.title - 5, S.title);
-    } else { vis(''); const u = (this.title.material as THREE.ShaderMaterial).uniforms as U, k = t - S.title; u.t.value = sec; u.yan.value = cubicOut(clamp((k - 1) / 24)); u.on.value = inOut(clamp((k - 4) / 38)) * .5 + clamp((k - 4) / 38) * .5; u.lot.value = cubicOut(clamp((k - 30) / 18)); u.sweep.value = lerp(-.3, 1.4, clamp((k - 48) / 24)); u.zoom.value = lerp(1.06, 1.0, cubicOut(k / 90)); u.fadeOut.value = prog(t, S.end - 10, S.end - 2); emb = [.4 * (1 - prog(t, S.end - 20, S.end - 6)), (i) => [(rnd(i + 31) - .5) * 700, -120], 260, 300]; }
+    } else { vis(''); const u = (this.title.material as THREE.ShaderMaterial).uniforms as U, k = t - S.title; u.t.value = sec; u.on.value = cubicOut(clamp((k + 2) / 16)); u.off.value = inOut(clamp((k - 22) / 14)); u.zoom.value = 1.0 + k * .004 + .5 * (1 - expoOut(clamp(k / 14))); u.roll.value = lerp(-.06, .02, cubicOut(k / 36)); emb = [.4, () => [0, 0], 240, 500]; }
     this.setEmbers(sec, ...emb); (this.dim.material as THREE.ShaderMaterial).uniforms.k.value = dim; this.dim.visible = dim > 0;
   }
 }
