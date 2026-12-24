@@ -3,8 +3,7 @@ import {clamp, cubicOut, expoOut, hit, inOut, lerp, prog, rnd} from '../time';
 import {plateMat, yantraMat} from './mats';
 import {titleMat} from './title';
 // 24 fps, 80 BPM: one beat is 18 frames and every cut sits on a beat
-// the story: one lamp in the dark, fire answers, the seeker trembles, she opens her eyes, fear / attachment / ego burn, he does not
-export const S = {ghat: 81, yantra: 153, flare: 189, veil: 207, s1: 261, sun: 297, face: 342, open: 357, burn: 396, fear: 432, s2: 459, s3: 486, s4: 522, hands: 567, abhaya: 597, title: 651, end: 720};
+export const S = {ghat: 72, yantra: 126, flare: 196, veil: 216, sun: 252, face: 288, open: 302, s1: 360, s2: 405, s3: 450, s4: 504, hands: 558, abhaya: 588, title: 636, end: 720};
 export type Assets = {tex: Record<string, THREE.Texture>; asp: Record<string, number>};
 type U = Record<string, {value: any}>;
 
@@ -39,25 +38,21 @@ export class World {
     this.title.visible = t >= S.title;
     if (t < S.ghat) { // eyes closed, one lamp finding her face in the dark
       const u = vis('open')!, k = t / S.ghat; u.focus.value = .75; cam(u, .508, lerp(.592, .60, k), lerp(1.26, 1.42, k), .10, lerp(-.012, .012, k));  u.eyes.value = 0; u.eye3.value = 0; u.iris.value = 0; u.sunC.value.set(.5, .738); u.sunGain.value = .5; u.haze.value = .8;
-      u.amb.value = lerp(.50, .62, k); u.lamp.value.set(lerp(.18, .78, inOut(k)), lerp(.62, .66, k), .24, 1.15); u.expo.value = 1; dim = t < 3 ? .0 : 0; emb = [.35, (i) => [(rnd(i + 31) - .5) * 1300, -900], 260, 300]; if (t > S.ghat - 5) dim = prog(t, S.ghat - 5, S.ghat) * .9;
+      u.amb.value = lerp(.50, .62, k); u.lamp.value.set(lerp(.18, .78, inOut(k)), lerp(.62, .66, k), .24, 1.15); u.expo.value = 1; dim = t < 3 ? .0 : 0; emb = [.35, (i) => [(rnd(i + 31) - .5) * 1300, -900], 260, 300]; if (t > 68) dim = prog(t, 67, 72) * .9;
     } else if (t < S.yantra) {
       const u = vis('ghat')!, k = prog(t, S.ghat, S.yantra); u.focus.value = .6; cam(u, lerp(.53, .57, k), lerp(.55, .45, cubicOut(k)), lerp(1.05, 1.24, k), .16, 0, lerp(-.02, .03, k));  u.burn.value = 0; u.sway.value = 0; u.drift.value = 1; u.floorY.value = .30; u.rip.value = 1.2; u.flick.value = 1.3; u.lift.value = 1.15; u.lamp.value.set(.61, .41, .16, .8); u.amb.value = 1.0; dim = (1 - prog(t, S.ghat, S.ghat + 4)) * .8;
     } else if (t < S.veil) {
       const u = vis('yantra')!, k = prog(t, S.yantra, S.veil), e = inOut(prog(t, S.yantra, S.flare)); u.t.value = sec; u.flow.value = lerp(.10, 1.0, Math.pow(prog(t, S.yantra - 4, S.flare), .92)); u.flare.value = prog(t, S.flare, S.veil) ** 2.2 * 1.05;
-      const f = prog(t, S.flare, S.veil), lx = lerp(-.42, 0, e), ly = lerp(.60, 0, e), h = lerp(.46, 1.42, e) - f * f * .62; u.eye.value.set(lx + lerp(.16, 0, e), ly - lerp(.42, .30, e) * (1 - f), h); u.look.value.set(lx, ly); u.roll.value = lerp(-.30, .0, e); u.lampP.value.set(lerp(-.9, .6, k), lerp(1.0, .7, k), .55); u.expo.value = 1; emb = [.6 * prog(t, S.yantra + 12, S.flare), () => [0, 0], 420, 700];
-    } else if (t < S.s1) { // the red veil and the sun of the key artwork
-      const u = vis('KEY')!, k = prog(t, S.veil, S.s1); u.focus.value = .55; cam(u, lerp(.47, .53, inOut(k)), lerp(.52, .56, k), lerp(1.12, 1.22, k), .20, lerp(-.02, .02, k));  u.sunC.value.set(.86, .90); u.sway.value = 2.6; u.haze.value = 1; u.expo.value = 1 + 2.2 * hit(t, S.veil, .28); u.sunGain.value = 1.0; u.lift.value = .3; emb = [.55, (i) => [(rnd(i + 31) - .3) * 1300, -700], 330, 500];
-    } else if (t < S.sun) {
-      const u = vis('yogi')!, k = prog(t, S.s1, S.sun); u.focus.value = .5; cam(u, .5, lerp(.52, .535, k), lerp(1.30, 1.17, expoOut(prog(t, S.s1, S.s1 + 14))) + k * .04, .24, lerp(-.015, .015, k));  u.sunC.value.set(.24, .30); u.burn.value = 1; u.sunGain.value = 1.35; u.sway.value = 0; u.haze.value = .8; u.beam.value = .20; u.expo.value = 1 + .9 * hit(t, S.s1, .35); u.flick.value = 1.2; emb = [.6, (i) => [-280 + (rnd(i + 31) - .5) * 260, -420], 330, 260];
+      const f = prog(t, S.flare, S.veil), lx = lerp(-.42, 0, e), ly = lerp(.60, 0, e), h = lerp(.46, 1.42, e) - f * f * .62; u.eye.value.set(lx + lerp(.16, 0, e), ly - lerp(.42, .30, e) * (1 - f), h); u.look.value.set(lx, ly); u.roll.value = lerp(-.30, .0, e); u.lampP.value.set(lerp(-.9, .6, k), lerp(1.0, .7, k), .55); u.expo.value = 1; emb = [.6 * prog(t, 150, 190), () => [0, 0], 420, 700];
+    } else if (t < S.sun) { // the red veil and the sun of the key artwork
+      const u = vis('KEY')!, k = prog(t, S.veil, S.sun); u.focus.value = .55; cam(u, lerp(.47, .53, inOut(k)), lerp(.52, .56, k), lerp(1.12, 1.22, k), .20, lerp(-.02, .02, k));  u.sunC.value.set(.86, .90); u.sway.value = 2.6; u.haze.value = 1; u.expo.value = 1 + 2.2 * hit(t, S.veil, .28); u.sunGain.value = 1.0; u.lift.value = .3; emb = [.55, (i) => [(rnd(i + 31) - .3) * 1300, -700], 330, 500];
     } else if (t < S.face) {
       const u = vis('back')!, k = prog(t, S.sun, S.face), e = k * k * (3 - 2 * k); u.focus.value = .35; cam(u, lerp(.5, .5, e), lerp(.5, .585, e), lerp(1.18, 1.55, e), .34, lerp(-.012, .012, k));  u.sunC.value.set(.497, .753); u.haze.value = 1; u.floorY.value = .15; u.sway.value = 1.5; u.sunGain.value = 1.2 + prog(t, S.face - 12, S.face) * .8; u.flick.value = 1.2; u.expo.value = 1 + .5 * hit(t, S.sun, .3); emb = [.5, (i) => [(rnd(i + 31) - .5) * 1100, -820], 360, 400];
-    } else if (t < S.burn) { // the eyes
-      const u = vis('open')!, k = prog(t, S.face, S.burn), p = hit(t, S.open, .14); u.focus.value = .75; cam(u, .508, lerp(.565, .60, k), lerp(1.16, 1.36, cubicOut(k)) + p * .02, .14, lerp(.014, -.012, k));  u.sunC.value.set(.5, .738);
+    } else if (t < S.s1) { // the eyes
+      const u = vis('open')!, k = prog(t, S.face, S.s1), p = hit(t, S.open, .14); u.focus.value = .75; cam(u, .508, lerp(.565, .60, k), lerp(1.16, 1.36, cubicOut(k)) + p * .02, .14, lerp(.014, -.012, k));  u.sunC.value.set(.5, .738);
       const o = (a: number, n: number) => {const x = prog(t, a, a + n); return x * x * (3 - 2 * x);}; u.eyes.value = o(S.open, 13); u.eye3.value = o(S.open + 7, 14); u.iris.value = prog(t, S.open + 6, S.open + 18) * .55 + hit(t, S.open + 12, .10) * .8 * (t > S.open + 12 ? 1 : 0); u.haze.value = 1; u.sunGain.value = 1.05 + p * .9; u.amb.value = lerp(.72, 1.06, o(S.open, 12)) + p * .14; u.lamp.value.set(.5, .6, .4, .15); emb = [.6, (i) => [(rnd(i + 31) - .5) * 1300, -900], 360, 400];
-    } else if (t < S.fear) { // inside the sun
-      const u = vis('back')!, k = prog(t, S.burn, S.fear); u.focus.value = .2; cam(u, lerp(.545, .52, k), lerp(.745, .755, k), lerp(1.62, 1.86, k) + .3 * (1 - expoOut(prog(t, S.burn, S.burn + 12))), .0, 0, 0, lerp(.05, -.03, k));  u.sunC.value.set(.497, .753); u.floorY.value = -1; u.burn.value = 1; u.haze.value = 2; u.sunGain.value = 1.5; u.expo.value = 1 + .9 * hit(t, S.burn, .35); emb = [.5, (i) => [(rnd(i + 31) - .5) * 1100, -900], 700, 400];
     } else if (t < S.s2) {
-      const u = vis('yogi')!, k = prog(t, S.fear, S.s2); u.focus.value = .5; cam(u, .43, lerp(.655, .67, k), lerp(1.86, 1.62, expoOut(prog(t, S.fear, S.fear + 14))) + k * .04, .24, lerp(-.015, .015, k));  u.sunC.value.set(.24, .30); u.burn.value = 1; u.sunGain.value = 1.35; u.sway.value = 0; u.haze.value = .8; u.beam.value = .20; u.expo.value = 1 + .9 * hit(t, S.fear, .35); u.flick.value = 1.2; emb = [.6, (i) => [-280 + (rnd(i + 31) - .5) * 260, -420], 330, 260];
+      const u = vis('yogi')!, k = prog(t, S.s1, S.s2); u.focus.value = .5; cam(u, .5, lerp(.52, .535, k), lerp(1.30, 1.17, expoOut(prog(t, S.s1, S.s1 + 14))) + k * .04, .24, lerp(-.015, .015, k));  u.sunC.value.set(.24, .30); u.burn.value = 1; u.sunGain.value = 1.35; u.sway.value = 0; u.haze.value = .8; u.beam.value = .20; u.expo.value = 1 + .9 * hit(t, S.s1, .35); u.flick.value = 1.2; emb = [.6, (i) => [-280 + (rnd(i + 31) - .5) * 260, -420], 330, 260];
     } else if (t < S.s3) {
       const u = vis('ruby')!, k = prog(t, S.s2, S.s3); u.focus.value = .1; cam(u, .5, .50, lerp(1.10, 1.40, k) + .20 * (1 - expoOut(prog(t, S.s2, S.s2 + 12))), .75, 0, 0);  u.burn.value = 0; u.sway.value = 0; u.drift.value = 0; u.floorY.value = .455; u.rip.value = .55; u.expo.value = 1 + .9 * hit(t, S.s2, .35); u.flick.value = 1.3; emb = [0, () => [0, 0], 0, 0];
     } else if (t < S.s4) { // inside the sun
@@ -67,7 +62,7 @@ export class World {
     } else if (t < S.title) {
       const u = vis('hands')!, k = prog(t, S.hands, S.title), e = inOut(prog(t, S.hands + 24, S.abhaya + 8)), g = Math.pow(prog(t, S.title - 20, S.title), 3); u.focus.value = .35; cam(u, lerp(lerp(.5, .43, e), .289, g), lerp(lerp(.60, .615, e), .523, g), (lerp(1.13, 1.42, e) + k * .10) * (1 + g * 3.2), .22, lerp(-.01, .01, k)); u.sunC.value.set(.495, .845); u.haze.value = 1; u.sway.value = 1.7; u.expo.value = 1 + .8 * hit(t, S.hands, .3); u.sunGain.value = 1.1;
       u.pal.value.set(.289, .523, .055, .35 + .85 * prog(t, S.abhaya - 4, S.abhaya + 14)); emb = [.45, (i) => [(rnd(i + 31) - .5) * 1200, -850], 240, 400]; dim = prog(t, S.title - 5, S.title);
-    } else { vis(''); const u = (this.title.material as THREE.ShaderMaterial).uniforms as U, k = (t - S.title) * 1.25; u.t.value = sec; u.yan.value = cubicOut(clamp((k - 1) / 24)); u.on.value = inOut(clamp((k - 4) / 38)) * .5 + clamp((k - 4) / 38) * .5; u.lot.value = cubicOut(clamp((k - 30) / 18)); u.sweep.value = lerp(-.3, 1.4, clamp((k - 48) / 24)); u.zoom.value = lerp(1.06, 1.0, cubicOut(k / 90)); u.fadeOut.value = prog(t, S.end - 10, S.end - 2); emb = [.4 * (1 - prog(t, S.end - 20, S.end - 6)), (i) => [(rnd(i + 31) - .5) * 700, -120], 260, 300]; }
+    } else { vis(''); const u = (this.title.material as THREE.ShaderMaterial).uniforms as U, k = t - S.title; u.t.value = sec; u.yan.value = cubicOut(clamp((k - 1) / 24)); u.on.value = inOut(clamp((k - 4) / 38)) * .5 + clamp((k - 4) / 38) * .5; u.lot.value = cubicOut(clamp((k - 30) / 18)); u.sweep.value = lerp(-.3, 1.4, clamp((k - 48) / 24)); u.zoom.value = lerp(1.06, 1.0, cubicOut(k / 90)); u.fadeOut.value = prog(t, S.end - 10, S.end - 2); emb = [.4 * (1 - prog(t, S.end - 20, S.end - 6)), (i) => [(rnd(i + 31) - .5) * 700, -120], 260, 300]; }
     this.setEmbers(sec, ...emb); (this.dim.material as THREE.ShaderMaterial).uniforms.k.value = dim; this.dim.visible = dim > 0;
   }
 }

@@ -20,4 +20,4 @@ if __name__ == '__main__':
     def enc(d, wav, out, crf, rate): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', f'{W}/{d}/%04d.jpg', '-i', wav, '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', crf, '-maxrate', rate, '-bufsize', rate, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '320k', '-t', '30', '-movflags', '+faststart', out], check=True)
     enc('hd', 'out/bhairavi.wav', 'out/maa-bhairavi-reel.mp4', '17', '16M')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'out/maa-bhairavi-reel.mp4', '-i', 'out/bhairavi_novoice.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-t', '30', '-movflags', '+faststart', 'out/maa-bhairavi-reel-no-voice.mp4'], check=True)
-    subprocess.run(['cp', f'{W}/hd/0388.jpg', 'out/maa-bhairavi-cover.jpg'], check=True)
+    subprocess.run(['cp', f'{W}/hd/0345.jpg', 'out/maa-bhairavi-cover.jpg'], check=True)
