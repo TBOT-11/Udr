@@ -1,6 +1,6 @@
 """python3 up.py in.png out.png <finalHeight> [strength]  Real-ESRGAN x4 in tiles, then blended with the original so skin and silk keep their real grain"""
 import sys, cv2, numpy as np, torch; from spandrel import ModelLoader
-m = ModelLoader().load_from_file('/root/models/up/esr.pth').eval().model.to(torch.bfloat16); a = cv2.imread(sys.argv[1]); H = int(sys.argv[3]); k = float(sys.argv[4]) if len(sys.argv) > 4 else .75; torch.set_num_threads(4)
+m = ModelLoader().load_from_file('/root/models/up/esr.pth').eval().model.to(torch.bfloat16); a = cv2.imread(sys.argv[1]); H = int(sys.argv[3]); k = float(sys.argv[4]) if len(sys.argv) > 4 else .75; torch.set_num_threads(2)
 h, w = a.shape[:2]; o = np.zeros((h * 4, w * 4, 3), np.float32); wt = np.zeros((h * 4, w * 4, 1), np.float32); T, V = 288, 24
 for y in range(0, h, T - 2 * V):
     for x in range(0, w, T - 2 * V):
