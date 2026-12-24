@@ -3,11 +3,11 @@ import cv2, sys, numpy as np, torch, os; from PIL import Image; os.environ['HF_H
 from transformers import SamModel, SamProcessor, AutoModelForDepthEstimation as DM, AutoImageProcessor as DP
 W, n = sys.argv[1:3]; torch.set_num_threads(2); a = cv2.imread(f'{W}/{sys.argv[3]}'); h, w = a.shape[:2]; f = 1024 / max(h, w); s = cv2.resize(a, None, fx=f, fy=f, interpolation=cv2.INTER_AREA); H, V = s.shape[:2]; im = Image.fromarray(s[..., ::-1])
 # points and circles are fractions of the plate: person on/off points, sun (cx, cy, r in widths), still = ellipse kept perfectly steady
-HANDS = [(.29, .455, .12, .10), (.885, .72, .13, .09), (.09, .27, .14, .12), (.87, .30, .17, .10)]
+HANDS = [(.30, .455, .13, .12), (.90, .71, .14, .11), (.09, .30, .15, .13), (.90, .33, .17, .13)]
 C = dict(open=dict(on=[(.5, .35), (.5, .75), (.5, .1), (.2, .75), (.8, .75)], off=[(.06, .05), (.95, .06)], sun=(.50, .262, .465), still=[(.51, .31, .22, .24)]),
- hands=dict(on=[(.5, .22), (.5, .5), (.3, .42), (.87, .73), (.5, .8), (.09, .27), (.9, .3)], off=[(.25, .1), (.75, .08), (.03, .1)], sun=(.5, .206, .36), still=[(.5, .2, .19, .14)] + HANDS),
+ hands=dict(on=[(.5, .22), (.5, .5), (.3, .42), (.87, .73), (.5, .8), (.09, .27), (.9, .3)], off=[(.2, .12), (.8, .12), (.03, .1)], sun=(.495, .155, .347), still=[(.52, .19, .20, .16)] + HANDS),
  back=dict(on=[(.5, .70), (.5, .73)], off=[(.5, .3), (.5, .85), (.1, .7)], sun=(.512, .258, .355), still=[(.5, .66, .06, .05)]),
- KEY=dict(on=[(.375, .75), (.37, .55), (.37, .47), (.25, .62), (.12, .6)], off=[(.05, .3), (.6, .5), (.18, .8)], sun=(.6, .075, .195), still=[(.37, .56, .05, .12)]),
+ KEY=dict(on=[(.32, .75), (.30, .57), (.34, .47), (.12, .65), (.45, .85)], off=[(.03, .4), (.6, .55), (.8, .8)], sun=(.86, .10, .35), still=[(.34, .56, .13, .14), (.47, .69, .06, .08)]),
  yogi=dict(on=[(.45, .3), (.45, .5), (.6, .72), (.35, .7)], off=[(.8, .2), (.1, .3), (.2, .92)], sun=(-9, 0, .1), still=[(.45, .3, .2, .16), (.55, .55, .3, .16), (.85, .63, .15, .08)]),
  ruby=dict(on=[(.05, .3)], off=[(.5, .5)], sun=(-9, 0, .1), still=[(.5, .5, 9, 9)]), throne=dict(on=[(.5, .5)], off=[(.5, .1)], sun=(-9, 0, .1), still=[(.5, .5, 9, 9)]), ghat=dict(on=[(.5, .58)], off=[(.5, .1)], sun=(-9, 0, .1), still=[(.5, .5, 9, 9)]))[n]
 P = SamProcessor.from_pretrained('facebook/sam-vit-base'); M = SamModel.from_pretrained('facebook/sam-vit-base').eval(); q = C['on'] + C['off']
